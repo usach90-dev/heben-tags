@@ -23,7 +23,19 @@
   } catch (e) {}
   function ahora() { return Date.now() + corre; }
   function enMagic() { var t = ahora(); return t >= INICIO && t < FIN; }
-  if (ahora() >= FIN) return;
+  var RETIRO = Date.UTC(2026, 11, 18, 3, 0, 0);    /* fin del jue 17/12 */
+  if (ahora() >= RETIRO) return;
+
+  /* pasada la medianoche del 15, la barra del admin ya no puede ofrecer envíos */
+  function sinEnvios() {
+    var m = document.querySelector(".section-adbar .adbar-message");
+    if (!m) return false;
+    var w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), n, hecho = false;
+    while ((n = w.nextNode())) if (/ENVÍOS HASTA EL MAR 15\/12/.test(n.textContent)) {
+      n.textContent = n.textContent.replace(/ENVÍOS HASTA EL MAR 15\/12\s*·\s*/, ""); hecho = true;
+    }
+    return hecho;
+  }
 
   var css =
     ".hbn-ude-on>*:not(#hbn-ude){display:none!important}" +
@@ -136,6 +148,7 @@
     deshacer.reverse().forEach(function (f) { try { f(); } catch (e) {} });
     if (msg) msg.classList.remove("hbn-ude-on");
     if (caja) caja.remove();
+    sinEnvios();
   }
 
   /* ---------- reloj ---------- */
@@ -150,6 +163,10 @@
     if (enMagic() && (vuelta < 24 || vuelta % 4 === 0)) { try { magic(); } catch (e) {} }
   }
   function arrancar() {
+    if (ahora() >= FIN) {
+      var i = 0, z = setInterval(function () { if (sinEnvios() || ++i > 40) clearInterval(z); }, 250);
+      return;
+    }
     var st = document.createElement("style");
     st.id = "hbn-ude-css"; st.textContent = css; document.head.appendChild(st);
     tic();
