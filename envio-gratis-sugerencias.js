@@ -611,7 +611,7 @@
     var pr = el("div", "hbn-mi-p"); if (v.a) pr.appendChild(el("s", null, plata(v.a)));
     pr.appendChild(document.createTextNode(plata(v.p))); li.appendChild(pr);
     var llega = falta !== null && v.p >= falta;
-    li.appendChild(el("div", "hbn-mi-g" + (llega ? " ok" : ""), falta === null ? "" : llega ? (obj === "cuotas" ? "✓ Llegás a las " + CUOTAS_N + " cuotas" : "✓ Llegás al envío gratis") : "te faltarían " + plata(falta - v.p)));
+    li.appendChild(el("div", "hbn-mi-g" + (llega ? " ok" : ""), falta === null || (!llega && falta - v.p > TOPE * 100) ? "" : llega ? (obj === "cuotas" ? "✓ Llegás a las " + CUOTAS_N + " cuotas" : "✓ Llegás al envío gratis") : "te faltarían " + plata(falta - v.p)));
     if (c.x.multi && !c.fija) {
       var lk = el("a", "hbn-mi-b", "Ver opciones"); lk.href = c.u; lk.setAttribute("aria-label", "Ver opciones de " + c.nombre); li.appendChild(lk);
       return li;
