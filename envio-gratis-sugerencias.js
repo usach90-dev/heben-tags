@@ -672,6 +672,11 @@
       });
     } else if (!CTC.falla()) { CTC.pedirSinApuro(); cs.push(null, null); }
     var clave = "m|" + obj + "|" + (ok6 ? 1 : 0) + "|" + falta + "|" + firmaM(cs);
+    if (carritoAbierto()) {
+      refrescar();
+      var f = vis.map(function (c) { return c.nombre; }).join("|");
+      if (f !== ultimaFila) { ultimaFila = f; ga("hbn_mirados_ver", { lugar: "fila", items: f, falta: Math.round(falta / 100) }); }
+    }
     if (box.__clave === clave) return encender(true);
     box.__clave = clave;
     var rueda = $(".hbn-mi-l", box), x0 = rueda ? rueda.scrollLeft : 0;
@@ -684,11 +689,6 @@
     box.appendChild(ul);
     if (x0) ul.scrollLeft = x0;
     encender(true);
-    if (carritoAbierto()) {
-      refrescar();
-      var f = vis.map(function (c) { return c.nombre; }).join("|");
-      if (f !== ultimaFila) { ultimaFila = f; ga("hbn_mirados_ver", { lugar: "fila", items: f, falta: Math.round(falta / 100) }); }
-    }
   }
   /* carrito vacío: hoy es una pantalla casi en blanco. Va dentro de la caja
      del mensaje del tema, que el tema muestra y esconde solo. */
