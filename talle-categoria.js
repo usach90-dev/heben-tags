@@ -71,6 +71,27 @@
     return { quedan: quedan, total: total };
   }
 
+  /* si en esta página hubo agotados, mirar las que siguen (3 como mucho): si ninguna
+     tiene modelos de ese talle, se saca "Ver más productos", que llevaba a una página vacía */
+  function mirarAdelante(tabla) {
+    var sig = tabla.nextElementSibling;
+    var act = pagina(), re = new RegExp("/page/" + (act + 1) + "(/|\\?|$)");
+    var boton = sig && todos("a[href]", sig).filter(function (a) { return re.test(a.getAttribute("href")); })[0];
+    if (!boton || !window.fetch) return;
+    var base = location.pathname.replace(/\/page\/\d+\/?/, "/");
+    (function ver(n) {
+      fetch(base + "page/" + n + "/" + location.search, { credentials: "same-origin" }).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) {
+        var d = new DOMParser().parseFromString(h, "text/html"), t = d.querySelector(".js-category-body .js-product-table, .js-product-table");
+        if (!t) return;
+        var q = esconderAgotados(t);
+        if (q.quedan) return;                        /* hay: el botón queda */
+        if (d.querySelector('a[href*="/page/' + (n + 1) + '"]')) { if (n - act < 3) ver(n + 1); return; }
+        boton.style.setProperty("display", "none", "important");
+        todos(".hbn-pag-num", sig).forEach(function (e) { e.style.display = "none"; });
+      }).catch(function () {});
+    })(act + 1);
+  }
+
   function fila(lugar, lista, dobles) {
     var box = el("div", "hbn-tc" + (lugar === "final" ? " hbn-tc-fin" : ""));
     var t = el("p", "hbn-tc-t", simples.length ? "Todo esto hay en talle " + simples.join(" y ") : "¿Te mostramos lo que hay en tu talle?");
@@ -114,7 +135,8 @@
 
     if (elegidos.length) {
       var r = esconderAgotados(tabla);
-      if (!r.quedan && r.total) tabla.parentNode.insertBefore(el("p", "hbn-tc-v", "No quedan modelos de tu talle en esta página."), tabla);
+      if (!r.quedan && r.total) tabla.parentNode.insertBefore(el("p", "hbn-tc-v", "No hay más modelos con stock en tu talle."), tabla);
+      if (r.quedan < r.total) setTimeout(function () { mirarAdelante(tabla); }, 1200);
     }
     if (simples.length) {
       simples.forEach(function (s) { if (lista.indexOf(s) < 0) lista.push(s); });
