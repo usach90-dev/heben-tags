@@ -463,7 +463,7 @@
     ".hbn-mi .hbn-mi-l::-webkit-scrollbar{display:none}" +
     ".hbn-mi .hbn-mi-i{flex:0 0 138px;width:138px;min-width:0;margin:0;padding:0;display:block;text-align:left;scroll-snap-align:start;font-size:12px;line-height:16px}" +
     ".hbn-mi .hbn-mi-f{position:relative;display:block;box-sizing:border-box;width:100%;height:138px;margin:0 0 6px;border:1px solid #ececec;border-radius:8px;background:#fff;overflow:hidden}" +
-    ".hbn-mi .hbn-mi-f img{display:block;width:100%;height:100%;object-fit:contain;margin:0}" +
+    ".hbn-mi .hbn-mi-f img{display:block;width:100%;height:100%;object-fit:cover;margin:0}" +
     ".hbn-mi .hbn-mi-n{display:block;height:16px;font-size:12px;line-height:16px;color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".hbn-mi .hbn-mi-p{height:16px;font-weight:700;white-space:nowrap;overflow:hidden}" +
     ".hbn-mi .hbn-mi-p s{color:#767676;font-weight:400;font-size:11px;margin-right:4px}" +
@@ -630,7 +630,7 @@
     b.textContent = "Elegir talle"; b.setAttribute("aria-expanded", "false");
     b.addEventListener("click", function () {
       var tl = $(".hbn-mi-tl", caja);
-      if (tl) { tl.remove(); b.textContent = "Elegir talle"; b.setAttribute("aria-expanded", "false"); return; }
+      if (tl) { tl.remove(); b.textContent = "Elegir talle"; b.setAttribute("aria-expanded", "false"); setTimeout(actualizar, 0); return; }
       tl = el("div", "hbn-mi-tl"); tl.setAttribute("role", "group"); tl.setAttribute("aria-label", "Talles de " + c.nombre);
       var vs = c.x.v; if (vs.length > 6) vs = vs.filter(function (z) { return z.ok; });
       vs.forEach(function (z) {
@@ -678,7 +678,9 @@
       if (f !== ultimaFila) { ultimaFila = f; ga("hbn_mirados_ver", { lugar: "fila", items: f, falta: Math.round(falta / 100) }); }
     }
     if (box.__clave === clave) return encender(true);
-    box.__clave = clave;
+    /* está eligiendo talle y el carrito no cambió: no redibujar debajo del dedo */
+    if (box.__firme === falta && $(".hbn-mi-tl", box)) return encender(true);
+    box.__clave = clave; box.__firme = falta;
     var rueda = $(".hbn-mi-l", box), x0 = rueda ? rueda.scrollLeft : 0;
     box.className = "hbn-mi"; box.innerHTML = "";
     if (ok6) box.appendChild(el("p", "hbn-eg-6", TEXTO_C_OK));
@@ -701,7 +703,7 @@
     estiloM();
     var clave = firmaM(vis);
     if (!box) { box = el("div", "hbn-mi"); box.id = "hbn-mi-vacio"; cont.appendChild(box); }
-    if (box.__clave !== clave) {
+    if (box.__clave !== clave && !$(".hbn-mi-tl", box)) {
       box.__clave = clave; box.innerHTML = "";
       box.appendChild(el("p", "hbn-mi-vt", "Seguí donde lo dejaste"));
       box.appendChild(el("p", "hbn-mi-vs", "Lo último que estuviste mirando"));
