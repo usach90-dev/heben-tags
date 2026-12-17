@@ -23,7 +23,7 @@
     "#" + ID + "{margin:14px 0 20px;color:#1a1a1a}" +
     "#" + ID + " .bm-t{margin:0 0 20px;padding:0;font-size:14px;line-height:19px;min-height:19px}" +
     "#" + ID + " .bm-t b{font-weight:700}" +
-    "#" + ID + " .bm-b{position:relative;height:4px;margin:0 28px 48px 2px;border-radius:3px;background:#e4e4e4}" +
+    "#" + ID + " .bm-b{position:relative;height:4px;margin:0 28px 58px 2px;border-radius:3px;background:#e4e4e4}" +
     "#" + ID + " .bm-a{height:100%;border-radius:3px;background:#1a1a1a;transition:width .6s ease}" +
     "#" + ID + " .bm-m{position:absolute;top:-12px;width:64px;margin-left:-32px;text-align:center}" +
     "#" + ID + " .bm-c{display:block;box-sizing:border-box;width:28px;height:28px;margin:0 auto 5px;padding:5px;border:1.5px solid #cfcfcf;border-radius:50%;background:#fff;transition:background .3s ease .3s,border-color .3s ease .3s}" +
@@ -82,7 +82,7 @@
       var mr = ganado ? REGALO_MINIMO * 100 : n + f;
       var frase = $(".js-gift-progress-title-replacement-no-gifts", g), q = frase ? frase.textContent.split("de regalo ")[1] : "";
       q = (q || "un regalo").replace(/[<>&]/g, "").trim();
-      l.push({ k: "regalo", min: mr, va: n, falta: ganado ? 0 : f, q: q, l: (/perfume/i.test(q) ? "Perfume" : "Regalo") + "<br>" + (/perfume/i.test(q) ? "de regalo" : "gratis"), y: "llevate <b>" + q + "</b> de regalo", s: "<b>" + q.charAt(0).toUpperCase() + q.slice(1) + "</b> de regalo" });
+      l.push({ k: "regalo", min: mr, va: n, falta: ganado ? 0 : f, q: q, l: (/perfume/i.test(q) ? "Perfume" : "Regalo") + "<br>" + (/perfume/i.test(q) ? "de regalo" : "gratis"), y: "llevate <b>" + q + "</b>", s: "<b>" + q.charAt(0).toUpperCase() + q.slice(1) + "</b> de regalo" });
     }
     l.sort(function (x, y) { return x.min - y.min; });
     return l;
