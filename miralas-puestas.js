@@ -113,8 +113,10 @@
 
   /* ---- la ventana grande ---- */
   var abierta = null;
-  function cerrar() {
+  function cerrar(desdeAtras) {
     if (!abierta) return;
+    /* si se cerró con la X, se saca del historial el paso que se agregó al abrir */
+    try { if (desdeAtras !== true && history.state && history.state.hbnPuestas) history.back(); } catch (e) {}
     try { abierta.querySelector("video").pause(); } catch (e) {}
     if (abierta.parentNode) abierta.parentNode.removeChild(abierta);
     abierta = null;
@@ -138,16 +140,18 @@
     b.addEventListener("click", function () { aGA4("hbn_puestas_click", { modelo: m[1], origen: "grande" }); });
     k.appendChild(b);
     o.appendChild(v); o.appendChild(x); o.appendChild(k);
-    x.addEventListener("click", cerrar);
+    x.addEventListener("click", function () { cerrar(); });
     document.body.appendChild(o);
     document.documentElement.style.overflow = "hidden";
     abierta = o;
+    /* el botón "atrás" del teléfono cierra el video en vez de salir del home */
+    try { history.pushState({ hbnPuestas: 1 }, ""); } catch (e) {}
     pausarTodos();
     try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
     aGA4("hbn_puestas_abrir", { modelo: m[1] });
   }
   document.addEventListener("keydown", function (e) { if (e.keyCode === 27) cerrar(); });
-  window.addEventListener("pagehide", cerrar);
+  window.addEventListener("popstate", function () { cerrar(true); });
 
   /* ---- la fila ---- */
   var tarjetas = [], visibles = [];
