@@ -13,7 +13,7 @@
   var css =
     ".hbn-et{position:absolute;right:8px;z-index:50;pointer-events:none;font-family:inherit;font-weight:700}" +
     ".hbn-et-6{top:8px;padding:5px 8px;border-radius:6px;background:#c41828;color:#fff;font-size:11px;line-height:1.2;text-align:center}" +
-    ".hbn-et-c{bottom:8px;padding:2px 4px;background:rgba(255,255,255,.85);color:#6b4423;font-size:10px;line-height:1.15;letter-spacing:.08em;text-align:right}";
+    ".hbn-et-c{right:4px;bottom:8px;padding:2px;background:rgba(255,255,255,.85);color:#6b4423;font-size:10px;line-height:1.15;letter-spacing:.03em;text-align:right}";
 
   function esCuero(n) {
     n = n.toUpperCase();
