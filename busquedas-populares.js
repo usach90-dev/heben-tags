@@ -4,11 +4,11 @@
   window.__HBN_BP__ = 1;
   if (!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches)) { return; }
   var TERMS = [
+    { t: 'Gift Card', href: '/gift-card/' }, /* por Fiestas: el 26-dic-2026 sacarla y volver a poner { t: 'Ojotas', href: '/search/?q=ojotas' } despues de Fiesta */
     { t: 'Sandalias', href: '/sandalias/' },
     { t: 'Cuero', href: '/por-material/cuero/' },
     { t: 'Tacos', href: '/tacos/' },
     { t: 'Fiesta', href: '/ediciones-ss27/summer-nights-1ngzn/' },
-    { t: 'Ojotas', href: '/search/?q=ojotas' },
     { t: 'Plataformas', href: '/plataformas/' },
     { t: 'Zuecos', href: '/mocasin/' },
     { t: 'Chatitas', href: '/chatitas/' }
