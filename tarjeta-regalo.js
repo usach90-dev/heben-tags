@@ -1,4 +1,4 @@
-/* HEBEN · Tarjeta de regalo para compartir (v1.1, 19-dic-2026: letra más grande, monto más chico y opción de no mostrarlo)
+/* HEBEN · Tarjeta de regalo para compartir (v1.2, 19-dic-2026: dedicatoria más grande y centrada para que no quede tanto blanco, rayita roja; v1.1: monto más chico y opción de no mostrarlo)
    Página /tarjeta-de-regalo/: quien compró una gift card completa De / Para / mensaje
    y se arma una imagen con diseño Heben para mandar por WhatsApp o descargar.
    Nada de lo que se escribe sale del teléfono: la imagen se dibuja en un canvas.
@@ -128,34 +128,41 @@
       ctx.font = "700 78px " + SANS; ctx.fillText("heben", X, 150);
       ctx.fillStyle = suave(.6); ctx.font = "500 26px " + SANS; espaciado("TARJETA DE REGALO", X, 200, 8, "left");
       /* para */
-      var y = 420;
-      if (para) {
-        var t = "Para " + para, s = ajustar(t, "italic 500", SERIF, 100, W - X * 2, 56);
-        ctx.fillStyle = fg; ctx.font = "italic 500 " + s + "px " + SERIF; ctx.fillText(t, X, y); y += 82;
-      } else y -= 40;
-      if (msg) {
-        ctx.fillStyle = suave(.85);
-        var f = "400 46px " + SANS, ls = renglones(msg, f, W - X * 2 - 20, 4);
-        ctx.font = f; ls.forEach(function (l) { ctx.fillText(l, X, y); y += 62; });
-        y += 8;
+      /* dedicatoria: lo más grande que entre, centrada en alto entre el círculo y la rayita */
+      var tope = verMonto ? 900 : 980, y0 = 330, y1 = tope - 30, maxW = W - X * 2;
+      var k = 1.3, tP = "Para " + para, sP, fM, ls, pasoM, sD, alto;
+      for (;;) {
+        sP = para ? ajustar(tP, "italic 500", SERIF, Math.round(100 * k), maxW, 56) : 0;
+        fM = "400 " + Math.round(46 * k) + "px " + SANS; ls = msg ? renglones(msg, fM, maxW - 20, 4) : [];
+        pasoM = Math.round(62 * k); sD = Math.round(40 * k);
+        alto = sP + (ls.length ? (para ? 34 * k : 0) + ls.length * pasoM : 0) + (de ? (para || ls.length ? 30 * k : 0) + sD : 0);
+        if (alto <= y1 - y0 || k <= 0.9) break;
+        k -= 0.05;
       }
-      if (de) { ctx.fillStyle = suave(.68); ctx.font = "400 40px " + SANS; ctx.fillText("De parte de " + de, X, y + 10); }
-      /* monto y código */
-      ctx.fillStyle = fg; if (verMonto) { ctx.font = "800 84px " + SANS; ctx.fillText(plata(monto), X - 2, 1040); }
+      var y = y0 + Math.max(0, (y1 - y0 - alto) / 2);
+      if (para) { y += sP * .8; ctx.fillStyle = fg; ctx.font = "italic 500 " + sP + "px " + SERIF; ctx.fillText(tP, X, y); y += sP * .2 + 34 * k; }
+      if (ls.length) { ctx.fillStyle = suave(.85); ctx.font = fM; ls.forEach(function (l) { y += pasoM; ctx.fillText(l, X, y - pasoM * .3); }); y += 30 * k; }
+      else if (para) y += 30 * k - 34 * k;
+      if (de) { y += sD; ctx.fillStyle = suave(.68); ctx.font = "400 " + sD + "px " + SANS; ctx.fillText("De parte de " + de, X, y - sD * .2); }
+      /* rayita roja, monto y código */
+      ctx.fillStyle = ROJO; ctx.fillRect(X, tope, 120, 6);
+      var y2 = tope + 110;
+      ctx.fillStyle = fg;
+      if (verMonto) { ctx.font = "800 84px " + SANS; ctx.fillText(plata(monto), X - 2, y2); y2 += 36; } else y2 -= 60;
       if (cod) {
         var sc = ajustar(cod, "700", SANS, 46, W - X * 2 - 90, 26);
         ctx.font = "700 " + sc + "px " + SANS;
         var ancho = anchoEsp(cod, 5) + 72;
         ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.setLineDash([12, 9]);
-        rect(X, 1076, ancho, 92, 20); ctx.stroke(); ctx.setLineDash([]);
-        ctx.textBaseline = "middle"; espaciado(cod, X + 36, 1124, 5, "left"); ctx.textBaseline = "alphabetic";
+        rect(X, y2, ancho, 92, 20); ctx.stroke(); ctx.setLineDash([]);
+        ctx.textBaseline = "middle"; espaciado(cod, X + 36, y2 + 48, 5, "left"); ctx.textBaseline = "alphabetic";
       }
       ctx.fillStyle = suave(.78);
       var uso = "Usala en heben.com.ar o en cualquiera de nuestros " + LOCALES + ".";
       var su = ajustar(uso, "400", SANS, 34, W - X * 2, 26);
       ctx.font = "400 " + su + "px " + SANS;
-      ctx.fillText(uso, X, 1232);
-      ctx.fillText(preVence ? "Vale hasta el " + preVence + "." : "Vale 1 año desde la compra.", X, 1278);
+      ctx.fillText(uso, X, y2 + 156);
+      ctx.fillText(preVence ? "Vale hasta el " + preVence + "." : "Vale 1 año desde la compra.", X, y2 + 202);
     }
     function anchoEsp(txt, esp) { return ctx.measureText(txt).width + esp * (txt.length - 1); }
     function espaciado(txt, x, y, esp, al) {
