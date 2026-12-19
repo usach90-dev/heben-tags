@@ -1,4 +1,4 @@
-/* HEBEN · Tarjeta de regalo para compartir (v1, 19-dic-2026)
+/* HEBEN · Tarjeta de regalo para compartir (v1.1, 19-dic-2026: letra más grande, monto más chico y opción de no mostrarlo)
    Página /tarjeta-de-regalo/: quien compró una gift card completa De / Para / mensaje
    y se arma una imagen con diseño Heben para mandar por WhatsApp o descargar.
    Nada de lo que se escribe sale del teléfono: la imagen se dibuja en un canvas.
@@ -47,6 +47,8 @@
     "#hbn-tr .hbn-tr-wa{background:#1fa855;border-color:#1fa855;color:#fff}" +
     "#hbn-tr .hbn-tr-nota{font-size:12px;color:#777;text-align:center;margin-top:12px}" +
     "#hbn-tr .hbn-tr-aviso{font-size:13px;color:#111;background:#faf8f5;border-radius:10px;padding:10px 12px;margin-top:10px;display:none}" +
+    "#hbn-tr label.hbn-tr-tilde{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:14px 0 2px;cursor:pointer}" +
+    "#hbn-tr label.hbn-tr-tilde input{width:20px;height:20px;flex:0 0 20px;padding:0;margin:0;border-radius:5px;-webkit-appearance:checkbox;appearance:auto;accent-color:#111}" +
     "#hbn-tr .hbn-tr-ayuda{font-size:12px;color:#777;margin-top:4px}";
   var st = document.createElement("style"); st.id = "hbn-tr-css"; st.textContent = css; document.head.appendChild(st);
 
@@ -61,6 +63,7 @@
     '<div class="hbn-tr-row"><div><label for="hbn-tr-cod">Código de la gift card</label><input id="hbn-tr-cod" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="El que te llegó por mail"></div>' +
     '<div><label for="hbn-tr-monto">Monto</label><select id="hbn-tr-monto">' + opciones + '</select></div></div>' +
     '<div class="hbn-tr-ayuda">El código está en el mail que te mandamos al acreditarse el pago.</div>' +
+    '<label class="hbn-tr-tilde"><input type="checkbox" id="hbn-tr-ver" checked> Mostrar el monto en la tarjeta</label>' +
     '<label>Fondo</label><div class="hbn-tr-chips"><button type="button" class="hbn-tr-chip on" data-f="a">Claro</button><button type="button" class="hbn-tr-chip" data-f="b">Negro</button></div>' +
     '<canvas id="hbn-tr-cv" width="' + W + '" height="' + H + '" aria-label="Vista previa de la tarjeta de regalo"></canvas>' +
     '<button type="button" class="hbn-tr-btn hbn-tr-wa" id="hbn-tr-enviar">Enviar por WhatsApp</button>' +
@@ -109,7 +112,7 @@
 
     function dibujar() {
       var de = $("hbn-tr-de").value.trim(), para = $("hbn-tr-para").value.trim(), msg = $("hbn-tr-msg").value.trim();
-      var cod = $("hbn-tr-cod").value.trim().toUpperCase(), monto = parseInt($("hbn-tr-monto").value, 10) || 0;
+      var cod = $("hbn-tr-cod").value.trim().toUpperCase(), monto = parseInt($("hbn-tr-monto").value, 10) || 0, verMonto = $("hbn-tr-ver").checked;
       var osc = fondo === "b", fg = osc ? "#ffffff" : "#111111", bg = osc ? "#1a1a1a" : "#faf8f5";
       var suave = function (a) { return osc ? "rgba(255,255,255," + a + ")" : "rgba(17,17,17," + a + ")"; };
       var X = 78;
@@ -123,22 +126,22 @@
       /* marca */
       ctx.textAlign = "left"; ctx.fillStyle = fg;
       ctx.font = "700 78px " + SANS; ctx.fillText("heben", X, 150);
-      ctx.fillStyle = suave(.6); ctx.font = "500 23px " + SANS; espaciado("TARJETA DE REGALO", X, 196, 8, "left");
+      ctx.fillStyle = suave(.6); ctx.font = "500 26px " + SANS; espaciado("TARJETA DE REGALO", X, 200, 8, "left");
       /* para */
-      var y = 410;
+      var y = 420;
       if (para) {
         var t = "Para " + para, s = ajustar(t, "italic 500", SERIF, 100, W - X * 2, 56);
-        ctx.fillStyle = fg; ctx.font = "italic 500 " + s + "px " + SERIF; ctx.fillText(t, X, y); y += 70;
+        ctx.fillStyle = fg; ctx.font = "italic 500 " + s + "px " + SERIF; ctx.fillText(t, X, y); y += 82;
       } else y -= 40;
       if (msg) {
         ctx.fillStyle = suave(.85);
-        var f = "400 36px " + SANS, ls = renglones(msg, f, W - X * 2 - 60, 3);
-        ctx.font = f; ls.forEach(function (l) { ctx.fillText(l, X, y); y += 50; });
+        var f = "400 46px " + SANS, ls = renglones(msg, f, W - X * 2 - 20, 4);
+        ctx.font = f; ls.forEach(function (l) { ctx.fillText(l, X, y); y += 62; });
         y += 8;
       }
-      if (de) { ctx.fillStyle = suave(.68); ctx.font = "400 32px " + SANS; ctx.fillText("De parte de " + de, X, y + 6); }
+      if (de) { ctx.fillStyle = suave(.68); ctx.font = "400 40px " + SANS; ctx.fillText("De parte de " + de, X, y + 10); }
       /* monto y código */
-      ctx.fillStyle = fg; ctx.font = "800 132px " + SANS; ctx.fillText(plata(monto), X - 4, 1030);
+      ctx.fillStyle = fg; if (verMonto) { ctx.font = "800 84px " + SANS; ctx.fillText(plata(monto), X - 2, 1040); }
       if (cod) {
         var sc = ajustar(cod, "700", SANS, 46, W - X * 2 - 90, 26);
         ctx.font = "700 " + sc + "px " + SANS;
@@ -147,9 +150,12 @@
         rect(X, 1076, ancho, 92, 20); ctx.stroke(); ctx.setLineDash([]);
         ctx.textBaseline = "middle"; espaciado(cod, X + 36, 1124, 5, "left"); ctx.textBaseline = "alphabetic";
       }
-      ctx.fillStyle = suave(.72); ctx.font = "400 28px " + SANS;
-      ctx.fillText("Usala en heben.com.ar o en cualquiera de nuestros " + LOCALES + ".", X, 1228);
-      ctx.fillText(preVence ? "Vale hasta el " + preVence + "." : "Vale 1 año desde la compra.", X, 1268);
+      ctx.fillStyle = suave(.78);
+      var uso = "Usala en heben.com.ar o en cualquiera de nuestros " + LOCALES + ".";
+      var su = ajustar(uso, "400", SANS, 34, W - X * 2, 26);
+      ctx.font = "400 " + su + "px " + SANS;
+      ctx.fillText(uso, X, 1232);
+      ctx.fillText(preVence ? "Vale hasta el " + preVence + "." : "Vale 1 año desde la compra.", X, 1278);
     }
     function anchoEsp(txt, esp) { return ctx.measureText(txt).width + esp * (txt.length - 1); }
     function espaciado(txt, x, y, esp, al) {
@@ -163,7 +169,7 @@
       ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
 
-    ["hbn-tr-de", "hbn-tr-para", "hbn-tr-msg", "hbn-tr-cod", "hbn-tr-monto"].forEach(function (id) {
+    ["hbn-tr-de", "hbn-tr-para", "hbn-tr-msg", "hbn-tr-cod", "hbn-tr-monto", "hbn-tr-ver"].forEach(function (id) {
       $(id).addEventListener("input", function () { if (id === "hbn-tr-cod") aviso(""); dibujar(); }); $(id).addEventListener("change", dibujar);
     });
     [].forEach.call(box.querySelectorAll(".hbn-tr-chip"), function (b) {
