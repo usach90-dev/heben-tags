@@ -3,7 +3,7 @@
   "use strict";
 
   if (window.__HBN_COMPLETA__) return;   /* GTM a veces inyecta dos veces */
-  window.__HBN_COMPLETA__ = 6.3;
+  window.__HBN_COMPLETA__ = 6.4;
 
   /* v6: orden de la fila (ver encabezado). Primera palabra del nombre. */
   var PRIMERO = "CINTO";
@@ -11,7 +11,7 @@
   var CRUZADA = { DESTELLO: "KIRA", KIRA: "DESTELLO" };
 
   /* v6.3: modelos que se ofrecen "en tu talle" cuando ya hay uno en el carrito */
-  var FAMILIA = { DESTELLO: 1, TREK: 1 };
+  var FAMILIA = { DESTELLO: 1, TREK: 1, KIRA: 1 };   /* v6.4: KIRA sumada (22-dic) */
   var TITULO_COLOR = "Llevala también en otro color";
   var TITULO_PAR = "Sumá otro par en tu talle";
 

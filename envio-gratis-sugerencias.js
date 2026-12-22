@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   if (window.__HBN_ENVIO_GRATIS__) return;
-  window.__HBN_ENVIO_GRATIS__ = 4.1;
+  window.__HBN_ENVIO_GRATIS__ = 4.2;
 
   /* v3.5 · PROMO 6 CUOTAS SIN INTERÉS. Para extenderla o cortarla se cambia
      SÓLO esta fecha (hora Argentina). Pasada, el tag queda como la v3.4. */
@@ -768,7 +768,7 @@
      se muestra y deja el lugar a la fila "Llevala también en otro color" de
      completa-compra v6.3. Con dos pares o cualquier otra cosa en el carrito,
      todo sigue como en la v4. Sólo cede si ese otro tag está cargado. */
-  var FAMILIA_COLOR = { DESTELLO: 1, TREK: 1 };
+  var FAMILIA_COLOR = { DESTELLO: 1, TREK: 1, KIRA: 1 };   /* v4.2: KIRA sumada (22-dic) */
   function cedeAColores() {
     if (!(window.__HBN_COMPLETA__ >= 6.3)) return false;
     var filas = $$(".js-cart-item");
