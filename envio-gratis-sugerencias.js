@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   if (window.__HBN_ENVIO_GRATIS__) return;
-  window.__HBN_ENVIO_GRATIS__ = 4;
+  window.__HBN_ENVIO_GRATIS__ = 4.1;
 
   /* v3.5 · PROMO 6 CUOTAS SIN INTERÉS. Para extenderla o cortarla se cambia
      SÓLO esta fecha (hora Argentina). Pasada, el tag queda como la v3.4. */
@@ -763,9 +763,27 @@
       if (!esMonto) { msg.classList.remove("condition", "success"); msg.classList.add("amount"); }
     });
   }
+  /* v4.1 (22-dic-2026, pedido del dueño): con UN solo par de DESTELLO o TREK
+     en el carrito (el caso de las compras de $29.990 solas), este bloque no
+     se muestra y deja el lugar a la fila "Llevala también en otro color" de
+     completa-compra v6.3. Con dos pares o cualquier otra cosa en el carrito,
+     todo sigue como en la v4. Sólo cede si ese otro tag está cargado. */
+  var FAMILIA_COLOR = { DESTELLO: 1, TREK: 1 };
+  function cedeAColores() {
+    if (!(window.__HBN_COMPLETA__ >= 6.3)) return false;
+    var filas = $$(".js-cart-item");
+    if (filas.length !== 1) return false;
+    var t = String(filas[0].textContent || "").trim();
+    if (!FAMILIA_COLOR[t.split(/[\s(]+/)[0].toUpperCase()]) return false;
+    var m = /\(([^()]*)\)/.exec(t);
+    if (!m || !esTalle(m[1].split(",").pop())) return false;
+    var q = filas[0].querySelector('input.js-cart-quantity-input, input[type="number"]');
+    return !q || (parseInt(q.value, 10) || 1) === 1;
+  }
   function actualizar() {
     try { barraMonto(); } catch (e) {}
     try { vacio(); } catch (e) {}
+    try { if (cedeAColores()) return quitar(); } catch (e) {}
     var falta = faltaSiCorresponde();
     /* v3.5: a qué empuja el bloque. Con la promo vencida c6 es null y lo que
        sigue es, paso por paso, la v3.4. */
