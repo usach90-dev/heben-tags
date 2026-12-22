@@ -3,12 +3,17 @@
   "use strict";
 
   if (window.__HBN_COMPLETA__) return;   /* GTM a veces inyecta dos veces */
-  window.__HBN_COMPLETA__ = 6;
+  window.__HBN_COMPLETA__ = 6.3;
 
   /* v6: orden de la fila (ver encabezado). Primera palabra del nombre. */
   var PRIMERO = "CINTO";
   var SEGUNDO = "DESTELLO";   /* v6.1 (8-dic-2026, pedido del dueño): se vende mucho y es barata */
   var CRUZADA = { DESTELLO: "KIRA", KIRA: "DESTELLO" };
+
+  /* v6.3: modelos que se ofrecen "en tu talle" cuando ya hay uno en el carrito */
+  var FAMILIA = { DESTELLO: 1, TREK: 1 };
+  var TITULO_COLOR = "Llevala también en otro color";
+  var TITULO_PAR = "Sumá otro par en tu talle";
 
   var TITULO = "Completá tu compra";
   var CLASE_EG = "hbn-eg-on";            /* la pone el tag de envío gratis en #modal-cart */
@@ -127,6 +132,11 @@
     /* v5: 44 px para el dedo sin agrandar el círculo */
     ".hbn-cc-mas::after{content:'';position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}",
     ".hbn-cc-mas.hbn-cc-carga{opacity:.5}",
+    /* v6.3: etiqueta "Talle 37" y color sin ese talle */
+    ".hbn-cc-talle{position:absolute;left:6px;top:6px;z-index:2;display:none;padding:0 8px;border:1px solid #1a1a1a;border-radius:100px;",
+      "background:#fff;color:#1a1a1a;font:700 11px/18px Onest,Helvetica,Arial,sans-serif;white-space:nowrap}",
+    ".hbn-cc-c.hbn-cc-dir .hbn-cc-talle{display:block}",
+    ".hbn-cc-c.hbn-cc-sin{display:none}",
     /* las opciones (talle/tamaño) aparecen sobre la parte de abajo de la foto */
     ".hbn-cc-op{position:absolute;left:0;right:0;bottom:0;z-index:3;background:rgba(255,255,255,.96);padding:6px 4px 7px;",
       "display:none;flex-wrap:wrap;gap:4px;justify-content:center;border-top:1px solid #eee}",
@@ -212,10 +222,10 @@
     return { ops: ops, disp: disp };
   }
 
-  function medir(nombre, opcion) {
+  function medir(nombre, opcion, directo) {
     try {
       (function () { window.dataLayerTN.push(arguments); })("event", "hbn_completa_agregar",
-        { producto: nombre, opcion: opcion || "" });
+        { producto: nombre, opcion: opcion || "", directo: directo ? 1 : 0 });
     } catch (e) {}
   }
 
@@ -247,7 +257,7 @@
      sobre un form oculto FUERA del modal: si estuviera adentro, Rio cerraría
      el carrito al terminar. El tema redibuja el carrito y manda sus eventos.
      El "Agregado" sólo aparece si el tema confirma que entró. */
-  function agregar(c, p, v, boton, valor) {
+  function agregar(c, p, v, boton, valor, directo) {
     if (boton.classList.contains("hbn-cc-carga")) return;
     if (!window.LS || !LS.addToCartEnhanced || !window.jQueryNuvem) { location.href = p.url; return; }
     boton.classList.add("hbn-cc-carga");
@@ -263,7 +273,7 @@
       boton.classList.remove("hbn-cc-carga");
       c.classList.remove("hbn-cc-abierto");
       if (!ok) return;
-      medir(p.nombre, valor);
+      medir(p.nombre, valor, directo);
       c.classList.add("hbn-cc-listo");
       setTimeout(function () { c.classList.remove("hbn-cc-listo"); decidir(); }, 1300);
     };
@@ -285,6 +295,7 @@
     c.setAttribute("data-id", p.id);
     c.setAttribute("data-ruta", ruta(p.url));
     c.setAttribute("data-n", p.nombre);
+    c.__p = p;                 /* v6.3: marcarEnCarrito() busca acá el talle */
 
     var foto = el("a", "hbn-cc-foto");
     foto.href = p.url;
@@ -311,6 +322,7 @@
     mas.type = "button";
     mas.setAttribute("aria-label", "Agregar " + p.nombre);
     foto.appendChild(mas);
+    foto.appendChild(el("span", "hbn-cc-talle"));   /* v6.3 */
 
     if (elec && elec !== "ficha") {
       var op = el("div", "hbn-cc-op");
@@ -330,6 +342,8 @@
 
     mas.addEventListener("click", function (e) {
       e.preventDefault(); e.stopPropagation();
+      /* v6.3: con el talle del carrito ya resuelto, agrega ese talle directo */
+      if (c.__dir && c.__dir.ok) { agregar(c, p, c.__dir, mas, c.__dirT, true); return; }
       if (elec === "ficha") { location.href = p.url; return; }
       if (elec) { c.classList.add("hbn-cc-abierto"); return; }
       agregar(c, p, conStock[0], mas, "");
@@ -364,6 +378,17 @@
     c.__estado = estado;
   }
 
+  /* v6.3: el título cambia según lo que haya en el carrito; siempre en dos <span> */
+  function titular(c, t) {
+    if (c.__titulo === t) return;
+    c.__titulo = t;
+    var h = c.querySelector(".hbn-cc-h"), corte = t.lastIndexOf(" ");
+    h.textContent = "";
+    h.appendChild(el("span", null, t.slice(0, corte)));
+    h.appendChild(document.createTextNode(" "));
+    h.appendChild(el("span", null, t.slice(corte + 1)));
+  }
+
   function armazon() {
     estilos();
     var c = el("div", "hbn-cc");
@@ -374,11 +399,9 @@
        para esconder el contenedor y, con esta fila sin tarjetas del tema
        adentro, terminaba escondiendo el form entero del carrito. Así no hay
        ningún elemento sin hijos que tenga el texto completo. */
-    var h = el("p", "hbn-cc-h"), corte = TITULO.lastIndexOf(" ");
-    h.appendChild(el("span", null, TITULO.slice(0, corte)));
-    h.appendChild(document.createTextNode(" "));
-    h.appendChild(el("span", null, TITULO.slice(corte + 1)));
+    var h = el("p", "hbn-cc-h");
     c.appendChild(h);
+    titular(c, TITULO);
     var w = el("div", "hbn-cc-wrap");
     w.appendChild(el("div", "hbn-cc-row"));
     var a = el("button", "hbn-cc-nav hbn-cc-prev", "‹"); a.type = "button"; a.setAttribute("aria-label", "Ver anteriores");
@@ -421,10 +444,18 @@
   function modelo(t) {
     return String(t || "").trim().split(/[\s(]+/)[0].toUpperCase();
   }
+  /* v6.3: "DESTELLO NEGRO (FULL PLASTIC, NEGRO, 37)" -> "37"; "" si no se puede leer */
+  function talleDe(t) {
+    var m = /\(([^()]*)\)/.exec(String(t || ""));
+    if (!m) return "";
+    var x = m[1].split(",").pop().trim();
+    return /^\d{2}(\/\d{2})?$/.test(x) ? x : "";
+  }
   function marcarEnCarrito(modal) {
     if (!caja) return;
     var items = modal.querySelectorAll(".js-cart-item");
     var en = {}, enId = {}, pareja = {}, hayPar = false;
+    var famEn = {}, talles = {}, nTalles = 0, sinLeer = false;   /* v6.3 */
     [].forEach.call(items, function (it) {
       var st = it.getAttribute("data-store") || "";
       if (st.indexOf("cart-item-") === 0) enId[st.replace("cart-item-", "")] = 1;
@@ -432,24 +463,55 @@
       /* v6: qué modelo "pareja" corresponde a lo que hay en el carrito */
       var mc = modelo(it.textContent);
       if (mc === SEGUNDO) hayPar = true;        /* v6.1: ya lleva un DESTELLO */
+      if (FAMILIA[mc]) {                        /* v6.3: modelo y talle de lo que lleva */
+        famEn[mc] = 1;
+        var tl = talleDe(it.textContent);
+        if (!tl) sinLeer = true; else if (!talles[tl]) { talles[tl] = 1; nTalles++; }
+      }
       var m = CRUZADA[mc];
       if (m) pareja[m] = 1;
     });
+    /* v6.3: un solo talle entre los DESTELLO/TREK del carrito, o nada */
+    var talle = (!sinLeer && nTalles === 1) ? Object.keys(talles)[0] : "";
+    var directas = 0, otroModelo = false;
     var visibles = 0;
     [].forEach.call(caja.querySelectorAll(".hbn-cc-c"), function (c, i) {
       var ya = !!(enId[c.getAttribute("data-id")] || en[c.getAttribute("data-ruta")]) && !c.classList.contains("hbn-cc-listo");
       if (c.classList.contains("hbn-cc-ya") !== ya) c.classList.toggle("hbn-cc-ya", ya);
-      if (!ya) visibles++;
       /* v6: CINTO primero, después la pareja, después el orden de la categoría */
       var mod = modelo(c.getAttribute("data-n"));
+      /* v6.3: esta tarjeta, ¿se puede agregar directo en el talle del carrito? */
+      var dir = null, sin = false;
+      if (talle && FAMILIA[mod] && c.__p) {
+        var hayTalle = false;
+        c.__p.vars.forEach(function (v) {
+          if (v.o.indexOf(talle) < 0) return;
+          hayTalle = true;
+          if (v.ok && !dir) dir = v;
+        });
+        sin = hayTalle && !dir;
+      }
+      c.__dir = dir; c.__dirT = dir ? talle : "";
+      if (c.classList.contains("hbn-cc-dir") !== !!dir) c.classList.toggle("hbn-cc-dir", !!dir);
+      if (c.classList.contains("hbn-cc-sin") !== sin) c.classList.toggle("hbn-cc-sin", sin);
+      if (dir) {
+        var chip = c.querySelector(".hbn-cc-talle"), ct = "Talle " + talle;
+        if (chip && chip.textContent !== ct) chip.textContent = ct;
+        if (c.classList.contains("hbn-cc-abierto")) c.classList.remove("hbn-cc-abierto");
+        if (!ya) { directas++; if (!famEn[mod]) otroModelo = true; }
+      }
+      if (!ya && !sin) visibles++;
       /* v6.1: si no lleva ningún DESTELLO, DESTELLO va segunda (después del CINTO) */
       /* v6.2: DESTELLO NEGRO antes que la SUELA (pedido del dueño, 8-dic) */
       var negro = /\bNEGRO\b/i.test(c.getAttribute("data-n") || "");
-      var o = String(mod === PRIMERO ? 0 : pareja[mod] ? 1 : (mod === SEGUNDO && !hayPar) ? (negro ? 2 : 3) : 10 + i);
+      /* v6.3: las que se agregan directo van antes que todo (order negativo) */
+      var o = String(dir ? (negro ? -2 : -1) : mod === PRIMERO ? 0 : pareja[mod] ? 1 : (mod === SEGUNDO && !hayPar) ? (negro ? 2 : 3) : 10 + i);
       if (c.style.order !== o) c.style.order = o;
     });
-    if (caja.__orden !== JSON.stringify(pareja)) {   /* cambió la pareja: volver al principio de la fila */
-      caja.__orden = JSON.stringify(pareja);
+    titular(caja, !directas ? TITULO : otroModelo ? TITULO_PAR : TITULO_COLOR);
+    var firmaOrden = JSON.stringify(pareja) + "|" + talle + "|" + directas;
+    if (caja.__orden !== firmaOrden) {   /* cambió la pareja o el modo: volver al principio de la fila */
+      caja.__orden = firmaOrden;
       var fila = caja.querySelector(".hbn-cc-row");
       if (fila) fila.scrollLeft = 0;
     }
