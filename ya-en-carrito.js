@@ -1,7 +1,7 @@
 /* heben.com.ar · ya-en-carrito · documentación en la copia local del tag */
 (function () {
   if (window.__HBN_YACARRITO__) return;
-  window.__HBN_YACARRITO__ = 1;
+  window.__HBN_YACARRITO__ = 1.1;
 
   var ES_TALLE = /^\d{2}(\/\d{2})?$/;
 
@@ -37,6 +37,7 @@
       var t = m ? m[1].split(",").pop().replace(/\s+/g, "") : "";
       if (ES_TALLE.test(t) && out.indexOf(t) < 0) out.push(t);
     }
+    out.sort();
     return out;
   }
 
