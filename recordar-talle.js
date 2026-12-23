@@ -1,7 +1,7 @@
 /* heben.com.ar · recordar-talle · documentación en la copia local del tag */
 (function () {
   if (window.__HBN_RECTALLE__) return;
-  window.__HBN_RECTALLE__ = 1;
+  window.__HBN_RECTALLE__ = 1.1;
 
   var CLAVE = "hbn_talle_rec";
   var ES_TALLE = /^\d{2}(\/\d{2})?$/;
@@ -11,7 +11,16 @@
     try { (function () { window.dataLayerTN.push(arguments); })("event", nombre, datos); } catch (e) {}
   }
   function leer() { try { return localStorage.getItem(CLAVE) || ""; } catch (e) { return ""; } }
-  function guardar(t) { try { localStorage.setItem(CLAVE, t); } catch (e) {} }
+  /* Un talle doble ("37/38", zuecos) no pisa un talle simple guardado que es
+     una de sus mitades: el "37" sirve en todas las fichas y el "37/38" sólo
+     en las de talle doble. */
+  function guardar(t) {
+    try {
+      var prev = leer();
+      if (t.indexOf("/") > 0 && prev && prev.indexOf("/") < 0 && t.split("/").indexOf(prev) >= 0) return;
+      localStorage.setItem(CLAVE, t);
+    } catch (e) {}
+  }
   function txt(el) { return String((el && el.textContent) || "").replace(/\s+/g, " ").trim(); }
 
   /* El grupo de talles de calzado: el que tiene chips con números 33 a 45. */
