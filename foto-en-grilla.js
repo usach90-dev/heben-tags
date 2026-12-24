@@ -60,8 +60,8 @@
     var s = document.createElement("style");
     s.id = "hbn-gf-css";
     s.textContent =
-      ".hbn-gf{margin:0 0 22px}" +
-      ".hbn-gf a{display:block;position:relative;overflow:hidden;border-radius:4px;background:#e9e4dc;padding-top:125%;text-decoration:none;color:#fff}" +
+      ".hbn-gf{margin:0 0 22px;padding-right:0!important}" +
+      ".hbn-gf a{display:block;position:relative;overflow:hidden;background:#e9e4dc;padding-top:125%;text-decoration:none;color:#fff}" +
       ".hbn-gf img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}" +
       ".hbn-gf-pie{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:44px 12px 12px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6))}" +
       ".hbn-gf-pie b{display:block;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}" +
