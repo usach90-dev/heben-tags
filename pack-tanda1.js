@@ -214,11 +214,11 @@
       return s;
     }
 
-    var btn = null, aviso = null, ocupado = false;
+    var btn = null, aviso = null, ocupado = false, paso = 0;
     function pintarBoton() {
       if (!btn) return;
       var p = precioBase() * pares * (1 - DESC[pares]);
-      btn.textContent = ocupado ? "Agregando…" : "Agregar los " + pares + " pares · " + plata(p);
+      btn.textContent = ocupado ? "Agregando " + paso + " de " + pares + "…" : "Agregar los " + pares + " pares · " + plata(p);
       btn.disabled = ocupado;
     }
     function decir(t) { if (!aviso) return; aviso.textContent = t || ""; aviso.style.display = t ? "" : "none"; }
@@ -272,7 +272,7 @@
         }
         lista.push({ pid: huecos[i].pid, vid: huecos[i].vid });
       }
-      ocupado = true; pintarBoton();
+      ocupado = true; paso = 1; pintarBoton();
       /* stock: el mismo talle pedido más de una vez no puede pasar lo que hay */
       Promise.all(lista.map(function (x) { return leer(x.pid); })).then(function (todas) {
         var cuenta = {};
@@ -286,13 +286,17 @@
         }
         var cadena = Promise.resolve();
         lista.forEach(function (x, n) {
-          cadena = cadena.then(function () { return n ? espera(900) : null; }).then(function () { return agregarUno(x.pid, x.vid); });
+          cadena = cadena.then(function () { return n ? espera(500) : null; }).then(function () { paso = n + 1; pintarBoton(); return agregarUno(x.pid, x.vid); });
         });
         return cadena;
       }).then(function () {
         var mezcla = lista.some(function (x) { return PACK[x.pid].m !== PACK[miPid].m; }) ? 1 : 0;
         evento("hbn_pack_agregar", { pares: pares, mezcla: mezcla });
         ocupado = false; pintarBoton();
+        /* mostrar el carrito, como hace la tienda al agregar un producto */
+        var mc = document.getElementById("modal-cart");
+        var abre = document.querySelector('.js-open-cart[data-toggle="#modal-cart"]') || document.querySelector('[data-toggle="#modal-cart"]');
+        if (mc && abre && !mc.classList.contains("modal-show")) abre.click();
       }).catch(function (e) {
         ocupado = false; pintarBoton();
         if (e && e.message === "stock") { decir("No queda stock de " + e.cual + ". Elegí otro talle o color."); evento("hbn_pack_error", { motivo: "stock" }); }
