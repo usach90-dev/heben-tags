@@ -1,4 +1,4 @@
-/* heben.com.ar · pack tanda 1 · documentación en la copia local del tag */
+/* heben.com.ar · pack tanda 1 (Destello + Kira + Trek) · documentación en la copia local del tag */
 (function () {
   if (window.__HBN_PACK1__) return;
   window.__HBN_PACK1__ = 1;
@@ -221,7 +221,41 @@
       btn.textContent = ocupado ? "Agregando " + paso + " de " + pares + "…" : "Agregar los " + pares + " pares · " + plata(p);
       btn.disabled = ocupado;
     }
-    function decir(t) { if (!aviso) return; aviso.textContent = t || ""; aviso.style.display = t ? "" : "none"; }
+    function decir(t, quieto) {
+      if (!aviso) return;
+      aviso.textContent = t || ""; aviso.style.display = t ? "" : "none";
+      if (t && !quieto && aviso.scrollIntoView) {
+        var r = aviso.getBoundingClientRect();
+        if (r.top < 60 || r.bottom > window.innerHeight - 90) aviso.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+
+    /* ---------- barra fija de abajo (app Wigy) ---------- */
+    var BARRA = ".app-23370_wigy-boton";
+    var textoBarra = null;
+    function nodoTexto(b) {
+      var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null, false), n;
+      while ((n = w.nextNode())) if (n.nodeValue && n.nodeValue.replace(/\s+/g, "")) return n;
+      return null;
+    }
+    function rotularBarra() {
+      var b = document.querySelector(BARRA); if (!b) return;
+      var n = nodoTexto(b); if (!n) return;
+      var mio = /^Agregar los \d pares$/.test(n.nodeValue);
+      if (pares > 1) {
+        if (!mio) textoBarra = n.nodeValue;
+        var q = "Agregar los " + pares + " pares";
+        if (n.nodeValue !== q) n.nodeValue = q;
+      } else if (mio) n.nodeValue = textoBarra || "Agregar al carrito";
+    }
+    document.addEventListener("click", function (e) {
+      if (pares < 2 || !e.target || !e.target.closest) return;
+      if (!e.target.closest(BARRA)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      evento("hbn_pack_barra", { pares: pares });
+      agregarPack();
+    }, true);
+    setInterval(rotularBarra, 1000);
 
     function pintarZona() {
       zona.innerHTML = ""; btn = null; aviso = null;
@@ -235,7 +269,7 @@
       zona.appendChild(btn);
       pintarBoton();
     }
-    function pintar() { pintarOpciones(); pintarZona(); }
+    function pintar() { pintarOpciones(); pintarZona(); rotularBarra(); }
 
     /* ---------- agregar todo ---------- */
     function agregarUno(pid, vid) {
@@ -257,7 +291,7 @@
       if (ocupado) return;
       decir("");
       if (!talleElegido()) {
-        decir("Primero elegí arriba el talle de tu primer par.");
+        decir("Primero elegí arriba el talle de tu primer par.", true);
         evento("hbn_pack_error", { motivo: "talle" });
         var ch = form.querySelector("a.js-insta-variant"); if (ch && ch.scrollIntoView) ch.scrollIntoView({ block: "center", behavior: "smooth" });
         return;
