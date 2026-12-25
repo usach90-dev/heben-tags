@@ -3,23 +3,36 @@
   if (window.__HBN_GRILLA_FOTO__) return;
   window.__HBN_GRILLA_FOTO__ = true;
 
-  var IMG = "https://cdn.jsdelivr.net/gh/usach90-dev/heben-tags@b20d574df8526dd98c1dcc7cb5591827a74d72d7/grilla/";
+  var IMG = "https://cdn.jsdelivr.net/gh/usach90-dev/heben-tags@7f055be7cc8ab6870325dcd2e8dd5ef552d7824b/grilla/";
   var FOTOS = [
-    { pid: 374190674, nombre: "Nox Chocolate",     url: "/productos/nox-chocolate-fdvfr/",     img: "nox-chocolate.webp" },
-    { pid: 371548210, nombre: "Quimera Chocolate", url: "/productos/quimera-chocolate-1r610/", img: "quimera-chocolate.webp" },
-    { pid: 374210606, nombre: "Loto Natural",      url: "/productos/loto-natural-jppy0/",      img: "loto-natural.webp" },
-    { pid: 371273834, nombre: "Ímpetu Natural",    url: "/productos/impetu-natural-fh3vf/",    img: "impetu-natural.webp" }
+    { pid: 374190674, nombre: "Nox Chocolate",      tipo: "real",     url: "/productos/nox-chocolate-fdvfr/",        img: "nox-chocolate.webp" },
+    { pid: 387958347, nombre: "Destello Chocolate", tipo: "generada", url: "/productos/destello-chocolate-ccmpp/",   img: "destello-chocolate.webp" },
+    { pid: 374210606, nombre: "Loto Natural",       tipo: "real",     url: "/productos/loto-natural-jppy0/",         img: "loto-natural.webp" },
+    { pid: 382485952, nombre: "Trek Negro",         tipo: "generada", url: "/productos/trek-negro-mbyci/",           img: "trek-negro.webp" },
+    { pid: 371273834, nombre: "Ímpetu Natural",     tipo: "real",     url: "/productos/impetu-natural-fh3vf/",       img: "impetu-natural.webp" },
+    { pid: 375221703, nombre: "Kira Chocolate",     tipo: "generada", url: "/productos/kira-chocolate-jn0hl/",       img: "kira-chocolate.webp" },
+    { pid: 371548210, nombre: "Quimera Chocolate",  tipo: "real",     url: "/productos/quimera-chocolate-1r610/",    img: "quimera-chocolate.webp", no: ["sandalias"] },
+    { pid: 371241994, nombre: "Destello Negro",     tipo: "generada", url: "/productos/destello-negro-negro-1iy9f/", img: "destello-negro.webp" }
   ];
+  var CATS = { "sandalias": 0, "new-drop": 3, "sale": 5 };   // categoría → corrimiento
   var DESPUES_DE = 4;      // productos antes de la foto
   var MIN_TALLES = 2;      // talles con stock para que valga mostrarla
   var CACHE_MIN = 30;
+  var INTENTOS = 3;
 
-  var m = location.pathname.match(/^\/sandalias\/(?:page\/(\d+)\/?)?$/);
-  if (!m) return;
+  var m = location.pathname.match(/^\/([a-z0-9-]+)\/(?:page\/(\d+)\/?)?$/);
+  if (!m || !CATS.hasOwnProperty(m[1])) return;
   if (window.innerWidth >= 768) return;
-  var pagina = m[1] ? parseInt(m[1], 10) : 1;
-  var foto = FOTOS[pagina - 1];
-  if (!foto) return;
+  var categoria = m[1];
+  var pagina = m[2] ? parseInt(m[2], 10) : 1;
+
+  var grupo = [];
+  for (var g = 0; g < FOTOS.length; g++) {
+    if (!FOTOS[g].no || FOTOS[g].no.indexOf(categoria) < 0) grupo.push(FOTOS[g]);
+  }
+  if (!grupo.length) return;
+  var semana = Math.floor(Date.now() / 604800000);
+  var inicio = (pagina - 1 + CATS[categoria] + semana) % grupo.length;
 
   function evento(nombre, datos) {
     try { (function () { window.dataLayerTN.push(arguments); })("event", nombre, datos || {}); } catch (e) {}
@@ -28,11 +41,11 @@
     return "$" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
-  function leerFicha() {
+  function leerFicha(foto) {
     var clave = "hbnGrillaFoto:" + foto.pid;
     try {
-      var g = JSON.parse(sessionStorage.getItem(clave) || "null");
-      if (g && Date.now() - g.t < CACHE_MIN * 60000) return Promise.resolve(g);
+      var c = JSON.parse(sessionStorage.getItem(clave) || "null");
+      if (c && Date.now() - c.t < CACHE_MIN * 60000) return Promise.resolve(c);
     } catch (e) {}
     return fetch(foto.url, { credentials: "same-origin" })
       .then(function (r) { if (!r.ok) throw 0; return r.text(); })
@@ -55,6 +68,16 @@
       });
   }
 
+  // Busca, desde la que toca, la primera foto cuyo modelo tenga stock.
+  function elegir(paso) {
+    if (paso >= INTENTOS || paso >= grupo.length) return Promise.resolve(null);
+    var foto = grupo[(inicio + paso) % grupo.length];
+    return leerFicha(foto).then(function (d) {
+      if (d && d.talles >= MIN_TALLES) return { foto: foto, d: d };
+      return elegir(paso + 1);
+    }, function () { return elegir(paso + 1); });
+  }
+
   function estilos() {
     if (document.getElementById("hbn-gf-css")) return;
     var s = document.createElement("style");
@@ -70,8 +93,9 @@
     document.head.appendChild(s);
   }
 
-  function insertar(d) {
-    if (!d || d.talles < MIN_TALLES) return;
+  function insertar(e) {
+    if (!e) return;
+    var foto = e.foto, d = e.d;
     var tabla = document.querySelector(".template-category .js-product-table");
     if (!tabla || tabla.querySelector(".hbn-gf")) return;
     var items = tabla.querySelectorAll(".js-item-product");
@@ -84,7 +108,7 @@
     a.setAttribute("aria-label", "Ver " + foto.nombre);
     var img = document.createElement("img");
     img.src = IMG + foto.img;
-    img.alt = foto.nombre + " puesta";
+    img.alt = foto.nombre;
     img.loading = "lazy";
     img.width = 900; img.height = 1125;
     img.onerror = function () { div.parentNode && div.parentNode.removeChild(div); };
@@ -99,7 +123,7 @@
     a.appendChild(img); a.appendChild(pie); div.appendChild(a);
     tabla.insertBefore(div, items[DESPUES_DE]);
 
-    var datos = { modelo: foto.nombre, pagina: pagina };
+    var datos = { modelo: foto.nombre, pagina: pagina, categoria: categoria, tipo: foto.tipo };
     a.addEventListener("click", function () { evento("hbn_grilla_foto_click", datos); });
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (es) {
@@ -109,7 +133,7 @@
     }
   }
 
-  function arrancar() { leerFicha().then(insertar).catch(function () {}); }
+  function arrancar() { elegir(0).then(insertar).catch(function () {}); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arrancar);
   else arrancar();
 })();
