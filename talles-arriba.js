@@ -3,7 +3,6 @@
   if (window.__HBN_TALLES_ARRIBA__) return;
   window.__HBN_TALLES_ARRIBA__ = true;
   if (!document.body || document.body.className.indexOf("template-category") === -1) return;
-  if (window.innerWidth >= 768) return;
 
   var ID = "hbn-ta";
 
