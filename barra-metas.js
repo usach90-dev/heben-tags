@@ -5,7 +5,7 @@
   window.__HBN_METAS__ = 1;
 
   /* ---- lo único que hay que tocar ---- */
-  var CUOTAS_FIN = "2026-12-24T23:59:59-03:00";   /* pasada esta fecha la meta de cuotas desaparece */
+  var CUOTAS_FIN = "2026-12-25T23:59:59-03:00";   /* pasada esta fecha la meta de cuotas desaparece */
   var CUOTAS_MINIMO = 100000;                     /* pesos */
   var REGALO_MINIMO = 200000;                     /* pesos; sólo si el tema no dice cuánto falta */
   /* El mínimo del envío gratis y el avance del regalo los da Tienda Nube (barras nativas, escondidas). */

@@ -1,5 +1,5 @@
 /* =====================================================================
-   >>> v1.5 (19-dic-2026): las 6 CUOTAS siguen hasta el jue 24/12 23:59 (decisión del dueño,
+   >>> v1.5 (19-dic-2026): las 6 CUOTAS siguen hasta el vie 25/12 23:59 (decisión del dueño,
    17-dic) y el mensaje de locales (19/12 al 24/12 13 h) también: ahora pueden estar vigentes
    VARIOS mensajes propios a la vez y la barra rota admin -> locales -> 6 cuotas -> admin...
    Cada mensaje se prende y apaga solo en su fecha. La barra toma una vez el alto del mensaje
@@ -77,7 +77,7 @@
   var MENSAJES = [                              /* horas de Argentina; pueden superponerse: rotan en este orden */
     { desde: "2026-12-19T00:00:00-03:00", hasta: "2026-12-24T13:00:00-03:00",
       destacado: "¿LO NECESITÁS YA?", resto: " PASÁ POR TU LOCAL HEBEN", link: "/mapa-de-locales/" },
-    { desde: "2026-12-07T00:00:00-03:00", hasta: "2026-12-24T23:59:59-03:00",
+    { desde: "2026-12-07T00:00:00-03:00", hasta: "2026-12-25T23:59:59-03:00",
       destacado: "6 CUOTAS SIN INTERÉS", resto: " · VISA Y MASTERCARD · DESDE $100.000", link: "/sale/" }
   ];
   var CADA_MS = 4500;                           /* cuánto queda cada mensaje */

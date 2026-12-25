@@ -5,7 +5,7 @@
   window.__HBN_ETIQUETAS__ = 1;
 
   /* ---- lo único que hay que tocar ---- */
-  var CUOTAS_FIN = "2026-12-24T23:59:59-03:00";   /* pasada esta fecha, la de cuotas no sale más */
+  var CUOTAS_FIN = "2026-12-25T23:59:59-03:00";   /* pasada esta fecha, la de cuotas no sale más */
   var CUOTAS_MINIMO = 100000;                     /* pesos */
   var GAMUZA_DE_CUERO = ["AMBAR", "CERES", "ESTELLE", "RUMBA"];  /* dato del dueño, 17-dic-2026 */
 
