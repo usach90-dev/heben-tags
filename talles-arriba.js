@@ -114,6 +114,9 @@
     return true;
   }
 
+  /* con un talle ya filtrado la fila "Todo esto hay en talle NN" ocupa este lugar */
+  if (/[?&]Talle=/i.test(location.search)) return;
+
   var fila = null, vueltas = 0;
   function paso() {
     if (!fila) {
