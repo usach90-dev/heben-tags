@@ -59,9 +59,24 @@
     return a;
   }
 
+  /* talles dobles del filtro que contienen a este (38 -> 37/38): sin sumarlos,
+     el filtro de la tienda deja afuera los modelos que vienen en talle doble */
+  function doblesDe(talle) {
+    var els = document.querySelectorAll('[data-filter-name="Talle"]'), out = [];
+    for (var i = 0; i < els.length; i++) {
+      var v = String(els[i].getAttribute("data-filter-value") || "").replace(/\s/g, "");
+      if (/^\d{2}\/\d{2}$/.test(v) && v.split("/").indexOf(String(talle)) > -1 && out.indexOf(v) < 0) out.push(v);
+    }
+    return out;
+  }
+
   function direccion(talle) {
     var ps = otros();
-    if (talle) ps.push("Talle=" + talle);
+    if (talle) {
+      var ts = [String(talle)].concat(doblesDe(talle));
+      for (var i = 0; i < ts.length; i++) ts[i] = encodeURIComponent(ts[i]);
+      ps.push("Talle=" + ts.join("|"));
+    }
     return base() + (ps.length ? "?" + ps.join("&") : "");
   }
 
@@ -115,6 +130,15 @@
 
   /* con un talle ya filtrado la fila "Todo esto hay en talle NN" ocupa este lugar */
   if (/[?&]Talle=/i.test(location.search)) return;
+
+  /* una sola fila de talles arriba: la de talle-categoria ("¿Te mostramos lo que hay en
+     tu talle?", desde la página 2) quedaba duplicada debajo de esta. Se esconde sólo la de
+     arriba y sólo sin talle elegido; la del final de la página 1 sigue igual. */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "html:not(.hbn-tc-on) .hbn-tc:not(.hbn-tc-fin){display:none!important}";
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
 
   var fila = null, vueltas = 0;
   function paso() {

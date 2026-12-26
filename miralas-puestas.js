@@ -47,10 +47,11 @@
     "#hbn-puestas .hp-p s,#hbn-puestas-o .hp-p s{font-size:12px;font-weight:400;color:#8a8a8a;margin-left:4px}" +
     "#hbn-puestas .hp-q{font-size:11px;color:#5d5d5d;margin-top:2px;white-space:nowrap;line-height:1.3;min-height:15px}" +
     "#hbn-puestas .hp-b{margin-top:9px;border:1px solid #1a1a1a;border-radius:4px;text-align:center;font-size:12px;font-weight:600;letter-spacing:.6px;padding:9px 0;line-height:1.2}" +
-    "#hbn-puestas-o{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#2a2623;font-family:inherit;color:#1a1a1a;text-align:left}" +
-    "#hbn-puestas-o video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:center/cover no-repeat}" +
+    "#hbn-puestas-o{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#2a2623;font-family:inherit;color:#1a1a1a;text-align:left;display:flex;flex-direction:column}" +
+    /* el video termina arriba del recuadro y se recorta desde arriba: el calzado (abajo) nunca queda tapado */
+    "#hbn-puestas-o video{display:block;flex:1 1 0;min-height:0;width:100%;object-fit:cover;object-position:center bottom;background:center bottom/cover no-repeat}" +
     "#hbn-puestas-o .hp-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;line-height:40px;padding:0;color:#1a1a1a;cursor:pointer}" +
-    "#hbn-puestas-o .hp-k{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border-radius:12px;padding:14px}" +
+    "#hbn-puestas-o .hp-k{flex:0 0 auto;background:#fff;padding:14px 14px 18px}" +
     "#hbn-puestas-o .hp-n{font-size:15px;line-height:1.3}" +
     "#hbn-puestas-o .hp-p{font-size:19px;font-weight:700;margin-top:2px;line-height:1.3}" +
     "#hbn-puestas-o .hp-p s{font-size:14px}" +
