@@ -1,7 +1,7 @@
 /* heben.com.ar · cambiar-talle-carrito · documentación en la copia local del tag */
 (function () {
   if (window.__HBN_CAMBIARTALLE__) return;
-  window.__HBN_CAMBIARTALLE__ = 1;
+  window.__HBN_CAMBIARTALLE__ = 1.1;
 
   var ES_TALLE = /^\d{2}(\/\d{2})?$/;
   var FRESCO = 3 * 60 * 1000;
@@ -16,6 +16,13 @@
 
   var s = document.createElement("style");
   s.textContent =
+    /* v1.1 (27-dic-2026): talle destacado. El texto del tema "(CUERO, VACA NEGRO, 38)"
+       se esconde (no se borra: de ahí se lee el talle) y se dibuja color · material
+       en gris y "Talle 38" en una pastilla negra. */
+    ".hbn-ct-h{display:none!important}" +
+    ".hbn-ct-c{display:block;margin-top:2px;font-size:12px;line-height:1.3;color:#666;text-transform:none;letter-spacing:0}" +
+    ".hbn-ct-g{display:inline-block;margin:6px 8px 0 0;padding:5px 12px;border-radius:100px;background:#1a1a1a;color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1;white-space:nowrap}" +
+    ".hbn-ct-g+.hbn-ct-a{margin-left:0}" +
     ".hbn-ct-a{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#1a1a1a!important;text-decoration:underline!important;cursor:pointer;white-space:nowrap}" +
     ".hbn-ct-p{margin:8px 0 2px;padding:9px 8px;background:#f6f6f6;border:1px solid #e3e3e3;border-radius:10px;text-align:left}" +
     ".hbn-ct-p p{margin:0 2px 7px;font-size:12px;line-height:1.3;color:#444}" +
@@ -47,8 +54,11 @@
     if (!m || !ES_TALLE.test(t)) return null;
     var inp = f.querySelector("input.js-cart-quantity-input");
     var q = parseInt(inp && inp.value, 10);
+    var resto = mm[1].split(",").slice(0, -1).map(function (x) {
+      return x.replace(/\s+/g, " ").trim().toLowerCase().replace(/(^|\s)([a-z\u00e0-\u00ff])/g, function (z, a, b) { return a + b.toUpperCase(); });
+    }).filter(Boolean).reverse().join(" \u00b7 ");
     return {
-      fila: f, sm: sm, vid: m[1], talle: t,
+      fila: f, sm: sm, vid: m[1], talle: t, resto: resto,
       url: href.split("?")[0].split("#")[0],
       item: f.getAttribute("data-item-id"),
       pid: String(f.getAttribute("data-store") || "").replace(/\D/g, ""),
@@ -135,6 +145,16 @@
     filas().forEach(function (d) {
       var caja = d.sm.parentNode;
       var a = caja.querySelector(".hbn-ct-a"), p = caja.querySelector(".hbn-ct-p"), m = caja.querySelector(".hbn-ct-m");
+      /* talle destacado: sólo se toca el DOM si falta o cambió (pintar corre en cada mutación) */
+      var c = caja.querySelector(".hbn-ct-c"), g = caja.querySelector(".hbn-ct-g");
+      if (!d.sm.classList.contains("hbn-ct-h")) d.sm.classList.add("hbn-ct-h");
+      if (d.resto) {
+        if (!c) { c = el("span", "hbn-ct-c", d.resto); caja.insertBefore(c, d.sm.nextSibling); }
+        else if (c.textContent !== d.resto) c.textContent = d.resto;
+      } else if (c) { c.parentNode.removeChild(c); c = null; }
+      var gt = "Talle " + d.talle;
+      if (!g) { g = el("span", "hbn-ct-g", gt); caja.insertBefore(g, (c || d.sm).nextSibling); }
+      else if (g.textContent !== gt) g.textContent = gt;
       var mostrar = hayOtro(d);
       if (mostrar && !a) {
         a = el("a", "hbn-ct-a", "Cambiar talle"); a.href = "#"; a.setAttribute("role", "button");
@@ -146,7 +166,7 @@
           else { abierto = dd.vid; aviso = null; evento("hbn_cambiar_talle_abrir", { talle: dd.talle }); }
           pintar();
         });
-        d.sm.parentNode.insertBefore(a, d.sm.nextSibling);
+        caja.insertBefore(a, g.nextSibling);
       } else if (!mostrar && a) { a.parentNode.removeChild(a); a = null; }
 
       var quiere = mostrar && abierto === d.vid;
