@@ -1,7 +1,7 @@
 /* heben.com.ar · recordar-talle · documentación en la copia local del tag */
 (function () {
   if (window.__HBN_RECTALLE__) return;
-  window.__HBN_RECTALLE__ = 1.1;
+  window.__HBN_RECTALLE__ = 1.2;
 
   var CLAVE = "hbn_talle_rec";
   var ES_TALLE = /^\d{2}(\/\d{2})?$/;
@@ -41,8 +41,10 @@
     var s = document.createElement("style");
     s.id = "hbn-rt-css";
     s.textContent =
-      ".js-insta-variant.hbn-rt{position:relative!important;border:2px solid #1a1a1a!important;box-shadow:0 0 0 3px rgba(26,26,26,.10)}" +
-      ".js-insta-variant.hbn-rt::after{content:'';position:absolute;top:-4px;right:-2px;width:11px;height:11px;border-radius:50%;background:#c41828;border:2px solid #f6f6f6}" +
+      /* v1.2 (27-dic-2026): borde punteado, sin aro ni punto rojo. El aro gris
+         parecía un talle ya elegido y el punto se confundía con "últimos pares".
+         Lleva #product_form .hbn-talles para ganarle al estilo de la fila de talles. */
+      ".js-product-form .js-insta-variant.hbn-rt,#product_form .hbn-talles .js-insta-variant.hbn-rt{border:2px dashed #1a1a1a!important;box-shadow:none!important}" +
       ".hbn-rt-n{font-size:12.5px;line-height:1.35;color:#333;text-align:center;margin:10px 0 0;padding:0 6px}" +
       ".hbn-rt-n b{font-weight:700;color:#1a1a1a}";
     document.head.appendChild(s);
@@ -81,7 +83,7 @@
     marcado = chip; recordado = txt(chip);
     nota = document.createElement("p");
     nota.className = "hbn-rt-n";
-    nota.innerHTML = "La última vez elegiste <b></b>. Tocalo para confirmar.";
+    nota.innerHTML = "¿Tu talle es <b></b>? Tocalo para elegirlo.";
     nota.querySelector("b").textContent = recordado;
     var fila = chip.closest(".row") || chip.parentNode;
     fila.parentNode.insertBefore(nota, fila.nextSibling);
