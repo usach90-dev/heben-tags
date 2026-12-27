@@ -155,6 +155,7 @@
       var gt = "Talle " + d.talle;
       if (!g) { g = el("span", "hbn-ct-g", gt); caja.insertBefore(g, (c || d.sm).nextSibling); }
       else if (g.textContent !== gt) g.textContent = gt;
+      if (a && g.nextSibling !== a) caja.insertBefore(a, g.nextSibling);   /* el link va al lado de la pastilla */
       var mostrar = hayOtro(d);
       if (mostrar && !a) {
         a = el("a", "hbn-ct-a", "Cambiar talle"); a.href = "#"; a.setAttribute("role", "button");
