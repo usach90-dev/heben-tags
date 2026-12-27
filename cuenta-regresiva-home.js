@@ -4,7 +4,7 @@
   window.__HBN_CUENTA__ = 1;
   if (!document.body || document.body.className.indexOf("template-home") === -1) return;
 
-  var FIN = "2026-12-25T23:59:59-03:00";
+  var FIN = "2026-12-27T23:59:59-03:00";
   var MOSTRAR_HORAS = 24;
   var TITULO = "6 CUOTAS SIN INTERÉS";
   var DETALLE = "Terminan hoy · Visa y Mastercard · desde $100.000";
