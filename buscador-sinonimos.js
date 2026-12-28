@@ -1,4 +1,4 @@
-/* heben.com.ar · buscador-sinonimos v1 (28-dic-2026). Documentacion: tags-heben/tag-buscador-sinonimos.html */
+/* heben.com.ar · buscador-sinonimos v1.1 (28-dic-2026). Documentacion: tags-heben/tag-buscador-sinonimos.html */
 (function () {
   if (window.__HBN_SINONIMOS__) { return; }
   window.__HBN_SINONIMOS__ = 1;
@@ -38,7 +38,9 @@
   /* la frase ENTERA -> página (no es una búsqueda de producto) */
   var FRASES = {
     'sucursales': '/mapa-de-locales/', 'sucursal': '/mapa-de-locales/',
-    'locales': '/mapa-de-locales/', 'local': '/mapa-de-locales/', 'tiendas': '/mapa-de-locales/'
+    'locales': '/mapa-de-locales/', 'local': '/mapa-de-locales/', 'tiendas': '/mapa-de-locales/',
+    /* "zapatos" a secas es todo el catalogo (decision del dueno, 28-dic-2026). "zapatos negros" no se toca. */
+    'zapatos': '/productos/', 'zapato': '/productos/'
   };
 
   var CLAVE = 'hbn_sinonimo_de';
