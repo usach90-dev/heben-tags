@@ -4,18 +4,27 @@
   window.__HBN_CUENTA__ = 1;
   if (!document.body || document.body.className.indexOf("template-home") === -1) return;
 
-  var FIN = "2026-12-27T23:59:59-03:00";
-  var MOSTRAR_HORAS = 24;
-  var TITULO = "6 CUOTAS SIN INTERÉS";
-  var DETALLE = "Terminan hoy · Visa y Mastercard · desde $100.000";
+  /* 28-dic-2026 (dueño): las 6 cuotas se comunican "hasta el 31/12" y, pasado eso, se avisa que se
+     extienden hasta el domingo 3/1. ETAPAS: se muestra la primera que todavía no venció. Con más de un
+     día por delante los recuadros son DÍAS / HS / MIN; el último día, HS / MIN / SEG.
+     Para probar: ?hbn_cr=2027-01-01T10:00 en la dirección. */
+  var ETAPAS = [
+    { fin: "2026-12-31T23:59:59-03:00", titulo: "6 CUOTAS SIN INTERÉS", detalle: "Hasta el jueves 31/12 · desde $100.000" },
+    { fin: "2027-01-03T23:59:59-03:00", titulo: "EXTENDIMOS LAS 6 CUOTAS", detalle: "Hasta el domingo 3/1 · desde $100.000" }
+  ];
+  var MOSTRAR_HORAS = 24 * 7;
   var LINK = "/6-cuotas-sin-interes/";
-
-  var fin = new Date(FIN).getTime();
-  if (isNaN(fin)) return;
   var corrimiento = 0;
   var m = /[?&]hbn_cr=([^&]+)/.exec(location.search);
   if (m) { var s = new Date(decodeURIComponent(m[1]) + ":00-03:00").getTime(); if (!isNaN(s)) corrimiento = s - Date.now(); }
   function ahora() { return Date.now() + corrimiento; }
+  var etapa = null, fin = 0;
+  for (var e = 0; e < ETAPAS.length; e++) {
+    var f0 = new Date(ETAPAS[e].fin).getTime();
+    if (!isNaN(f0) && f0 > ahora()) { etapa = ETAPAS[e]; fin = f0; break; }
+  }
+  if (!etapa) return;
+  var TITULO = etapa.titulo, DETALLE = etapa.detalle;
   var falta = fin - ahora();
   if (falta <= 0 || falta > MOSTRAR_HORAS * 3600000) return;
 
@@ -37,9 +46,9 @@
   function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
   var a = el("a"); a.id = "hbn-cr"; a.href = LINK;
   var t = el("span", "hbn-cr-t"); t.appendChild(el("b", "", TITULO)); t.appendChild(el("small", "", DETALLE)); a.appendChild(t);
-  var n = el("span", "hbn-cr-n"); var nums = [];
+  var n = el("span", "hbn-cr-n"); var nums = [], rots = [];
   ["HS", "MIN", "SEG"].forEach(function (rot) {
-    var c = el("span", "hbn-cr-c"); var i = el("i", "", "00"); c.appendChild(i); c.appendChild(el("u", "", rot)); n.appendChild(c); nums.push(i);
+    var c = el("span", "hbn-cr-c"); var i = el("i", "", "00"); var u = el("u", "", rot); c.appendChild(i); c.appendChild(u); n.appendChild(c); nums.push(i); rots.push(u);
   });
   a.appendChild(n);
   a.addEventListener("click", function () {
@@ -52,9 +61,17 @@
     var f = fin - ahora();
     if (f <= 0) { if (reloj) clearInterval(reloj); if (a.parentNode) a.parentNode.removeChild(a); return; }
     var seg = Math.floor(f / 1000);
-    nums[0].textContent = dos(Math.floor(seg / 3600));
-    nums[1].textContent = dos(Math.floor(seg % 3600 / 60));
-    nums[2].textContent = dos(seg % 60);
+    if (seg >= 86400) {
+      rots[0].textContent = seg >= 172800 ? "DÍAS" : "DÍA"; rots[1].textContent = "HS"; rots[2].textContent = "MIN";
+      nums[0].textContent = dos(Math.floor(seg / 86400));
+      nums[1].textContent = dos(Math.floor(seg % 86400 / 3600));
+      nums[2].textContent = dos(Math.floor(seg % 3600 / 60));
+    } else {
+      rots[0].textContent = "HS"; rots[1].textContent = "MIN"; rots[2].textContent = "SEG";
+      nums[0].textContent = dos(Math.floor(seg / 3600));
+      nums[1].textContent = dos(Math.floor(seg % 3600 / 60));
+      nums[2].textContent = dos(seg % 60);
+    }
   }
 
   var vueltas = 0;

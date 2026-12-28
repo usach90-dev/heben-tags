@@ -6,11 +6,11 @@
   var WA_NUMBER = '5491121550849';
   var MAX_PRODUCTS = 6;
   var CATS = [
-    { t: 'Gift Card', href: '/gift-card/' }, /* por Fiestas: el 26-dic-2026 sacarla y volver a poner { t: 'Ojotas', href: '/search/?q=ojotas' } despues de Fiesta */
     { t: 'Sandalias', href: '/sandalias/' },
     { t: 'Cuero', href: '/por-material/cuero/' },
     { t: 'Tacos', href: '/tacos/' },
     { t: 'Fiesta', href: '/ediciones-ss27/summer-nights-1ngzn/' },
+    { t: 'Ojotas', href: '/search/?q=ojotas' },
     { t: 'Plataformas', href: '/plataformas/' },
     { t: 'Zuecos', href: '/mocasin/' },
     { t: 'Chatitas', href: '/chatitas/' }
@@ -149,7 +149,7 @@
 
   function findSection(doc) {
     var hs = doc.querySelectorAll('h2'), i, t, box;
-    var order = ['m\u00e1s regalados', 'mas regalados', 'm\u00e1s vendidos', 'mas vendidos'];
+    var order = ['pr\u00f3ximos favoritos', 'm\u00e1s regalados', 'mas regalados', 'm\u00e1s vendidos', 'mas vendidos'];
     var k;
     for (k = 0; k < order.length; k++) {
       for (i = 0; i < hs.length; i++) {
@@ -162,7 +162,7 @@
       }
     }
     box = doc.querySelector('[data-section-id="sale"]');
-    if (box) { return { box: box, title: 'Los m\u00e1s regalados' }; }
+    if (box) { return { box: box, title: 'Tus pr\u00f3ximos favoritos' }; }
     return null;
   }
 
@@ -214,7 +214,7 @@
     if (!emptyState()) { return; }
     box = document.createElement('div');
     box.className = 'hbn-er-sec hbn-er-prods';
-    h = '<p class="hbn-er-t">' + esc(data.title || 'Los m\u00e1s regalados') + '</p><div class="hbn-er-grid">';
+    h = '<p class="hbn-er-t">' + esc(data.title || 'Tus pr\u00f3ximos favoritos') + '</p><div class="hbn-er-grid">';
     for (i = 0; i < data.items.length; i++) { h += cardHtml(data.items[i]); }
     h += '</div>';
     box.innerHTML = h;

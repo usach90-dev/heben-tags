@@ -75,10 +75,11 @@
 
   /* ---- lo único que hay que tocar ---- */
   var MENSAJES = [                              /* horas de Argentina; pueden superponerse: rotan en este orden */
-    { desde: "2026-12-19T00:00:00-03:00", hasta: "2026-12-24T13:00:00-03:00",
-      destacado: "¿LO NECESITÁS YA?", resto: " PASÁ POR TU LOCAL HEBEN", link: "/mapa-de-locales/" },
-    { desde: "2026-12-07T00:00:00-03:00", hasta: "2026-12-25T23:59:59-03:00",
-      destacado: "6 CUOTAS SIN INTERÉS", resto: " · VISA Y MASTERCARD · DESDE $100.000", link: "/sale/" }
+    /* 28-dic-2026 (dueño): 6 cuotas "hasta el 31/12"; pasado eso se avisa que se extienden al dom 3/1 */
+    { desde: "2026-12-07T00:00:00-03:00", hasta: "2026-12-31T23:59:59-03:00",
+      destacado: "6 CUOTAS SIN INTERÉS", resto: " · HASTA EL JUE 31/12 · DESDE $100.000", link: "/sale/" },
+    { desde: "2027-01-01T00:00:00-03:00", hasta: "2027-01-03T23:59:59-03:00",
+      destacado: "EXTENDIMOS LAS 6 CUOTAS", resto: " · HASTA EL DOM 3/1 · DESDE $100.000", link: "/sale/" }
   ];
   var CADA_MS = 4500;                           /* cuánto queda cada mensaje */
 
