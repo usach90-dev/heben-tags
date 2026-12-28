@@ -113,81 +113,112 @@
      - tarjetas más chicas que las de la grilla (cinco y un pedazo en desktop);
      - tarjeta más limpia: sin la línea de cuotas ni el botón COMPRAR. */
   var BEIGE = "#f4f1ed";
-  /* v10, ALTOS FIJOS. El alto del carrusel tiene que ser exactamente el
-     que reserva el CSS de la tienda, así que nada adentro puede depender
-     del contenido:
-       celular  franja = 24 + 21 + 4 + 21 + 16 + (F + 176 + 4) + 18
-                       = F + 284   (+ 30 de margen abajo)
-       desktop  franja = 34 + 25 + 4 + 23 + 22 + (F + 176 + 4) + 26
-                       = F + 314   (+ 40 de margen abajo)
-     F = lado de la foto (cuadrada) = ancho de la tarjeta: 40% del ancho
-     del carrusel en el celular, (ancho - 80)/5.4 en desktop. 176 = bloque
-     de texto de la tarjeta, igual en los dos (en tablet, 800 px, las
-     tarjetas miden ~125 px, más angostas que en el celular, y con 142 se
-     cortaba el texto) (nombre en 2 renglones como máximo +
-     "N colores" + precio tachado + precio + transferencia + "Despacha
-     hoy"; medido el 17-nov: 173,8 / 124,8 con nombre de 2 / 1 renglón).
-     Sin margen arriba (hasta la v9 tenía 8 / 10, pero se juntaba con el de
-     la sección y no se veía; adentro de la columna sí sumaría).
-     Si se cambia cualquiera de estos números, recalcular el CSS. */
+  /* v11 (27-dic-2026), REDISEÑO A "fila compacta" (elegido por el dueño
+     sobre maqueta; él lo vio en su iPhone y "estéticamente no estaba lindo"):
+     - fondo blanco como la grilla (sin franja beige ni tarjetas blancas) y
+       una línea fina abajo que lo separa de la grilla;
+     - título a la izquierda y la bajada a la derecha, en un solo renglón;
+     - la foto va sobre un recuadro beige redondeado. Las fotos tienen fondo
+       blanco: con mix-blend-mode:multiply el blanco toma el beige del
+       recuadro. Se recorta el 22% de arriba de la foto (es blanco vacío: la
+       sandalia está apoyada abajo), así el recuadro no queda con beige de
+       sobra arriba;
+     - debajo sólo nombre y precio (el precio primero, el tachado al lado).
+       Se ocultan SÓLO acá adentro: "N colores", el precio con transferencia,
+       "Despacha hoy" y el cartel de la promo ("HASTA 10% OFF COMPRANDO EN
+       CANTIDAD", que en una tarjeta angosta ocupaba tres renglones y tapaba
+       la sandalia). Todo eso sigue igual en la grilla y en la ficha. El
+       cartelito "% OFF" de precio rebajado y las estrellas quedan.
+     ALTOS FIJOS (el CSS de la tienda reserva exactamente este alto; si se
+     cambia un número acá, recalcular allá). C = ancho de la columna de la
+     grilla (el 100% del ::before de la reserva):
+       celular  tarjeta = 36% de (C - 15)        recuadro = 78% de la tarjeta
+                bloque  = 6 + 20 + 12 + recuadro + 46 + 18
+                        = 28.08% de C + 97.79px   (+ 18 de margen abajo)
+       desktop  tarjeta = (C - 95) / 5.4          recuadro = 78% de la tarjeta
+                bloque  = 10 + 24 + 16 + recuadro + 52 + 26
+                        = 14.444% de C + 114.28px (+ 30 de margen abajo)
+     El bloque de texto es de alto fijo y con overflow:hidden: los tags que
+     agregan renglones a las tarjetas después no pueden estirar la fila. */
+  var LINEA = "#e6e1da";
   var CSS = [
-    /* Fondo de borde a borde sin salirse del contenedor: el box-shadow pinta
-       el beige hacia los costados y el clip-path lo recorta arriba y abajo.
-       Con width:100vw la página tendría scroll horizontal en Windows, porque
-       100vw incluye el ancho de la barra de scroll. */
-    ".hbn-tr{background:" + BEIGE + ";box-shadow:0 0 0 100vmax " + BEIGE + ";clip-path:inset(0 -100vmax);",
-      "padding:24px 0 18px;margin:0 0 30px 15px;box-sizing:border-box}",
-    /* v10: renglón de alto fijo (line-height en px, una sola línea): con la
-       fuente de reemplazo, antes de que cargue Onest, el alto cambiaba. */
-    ".hbn-tr-h{text-align:center;font-size:1.05rem;letter-spacing:.2em;text-transform:uppercase;",
-      "font-weight:500;margin:0 0 4px;height:21px;line-height:21px;white-space:nowrap;overflow:hidden}",
-    ".hbn-tr-s{text-align:center;font-size:.8rem;opacity:.65;margin:0 0 16px;",
-      "height:21px;line-height:21px;white-space:nowrap;overflow:hidden}",
+    /* margin-right:-15px: la fila llega hasta el borde derecho de la
+       pantalla (la columna tiene 15px de padding a la derecha), así la
+       tarjeta que asoma se corta contra el borde y no contra un margen. */
+    ".hbn-tr{position:relative;background:#fff;padding:6px 0 18px;margin:0 -15px 18px 15px;box-sizing:border-box}",
+    ".hbn-tr::after{content:'';position:absolute;left:-15px;right:0;bottom:0;height:1px;background:" + LINEA + "}",
+    ".hbn-tr-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;",
+      "height:20px;margin:0 15px 12px 0;overflow:hidden}",
+    ".hbn-tr-h{flex:0 0 auto;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;",
+      "margin:0;height:20px;line-height:20px;white-space:nowrap}",
+    ".hbn-tr-s{flex:0 1 auto;min-width:0;font-size:11.5px;color:#6b6b6b;margin:0;height:20px;line-height:20px;",
+      "white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".hbn-tr-wrap{position:relative}",
-    /* Igual que en "Seguí donde lo dejaste": sin scroll-padding el snap pega
-       la primera tarjeta contra el borde y se come el margen. */
-    ".hbn-tr-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;",
-      "-webkit-overflow-scrolling:touch;padding-bottom:4px}",
+    ".hbn-tr-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;",
+      "-webkit-overflow-scrolling:touch;padding:0 15px 0 0}",
     ".hbn-tr-row::-webkit-scrollbar{height:0}",
     ".hbn-tr-row{scrollbar-width:none}",
-    /* Las tarjetas traen col-6 / col-md-3 del tema (anchos de grilla): se
-       las sacamos y les damos el ancho acá. En el celular entran dos y un
-       pedazo de la tercera, que es lo que avisa que la fila sigue. */
-    ".hbn-tr-row>.js-item-product{flex:0 0 40%;max-width:40%;padding:0;margin:0;scroll-snap-align:start}",
-    /* Fondo blanco en la tarjeta entera, no sólo en la foto: la fila es flex
-       y estira todas las tarjetas a la altura de la más alta, así que los
-       recuadros quedan parejos aunque un nombre ocupe dos renglones o haya
-       precio tachado. Con el blanco sólo adentro quedaban escalonados. */
-    ".hbn-tr-row>.js-item-product{background:#fff}",
-    ".hbn-tr .product-item-image-container{background:#fff}",
-    /* v10: foto siempre cuadrada (hoy todas las de TRENDING lo son, pero
-       una foto vertical estiraría la fila) y bloque de texto de alto fijo:
-       los tags de "N colores" y "Despacha hoy" agregan renglones DESPUÉS
-       de insertar el carrusel, y sin esto la fila crecía y movía la grilla. */
-    ".hbn-tr .product-item-image-container>.position-relative{padding-bottom:100%!important}",
-    ".hbn-tr .js-item-description{height:176px;overflow:hidden;box-sizing:border-box}",
-    /* nombre: dos renglones como máximo (16px cada uno), con "…" */
-    ".hbn-tr .js-item-name{font-size:.8rem;margin-bottom:4px!important;line-height:16px;max-height:32px;",
-      "overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
-    ".hbn-tr .js-item-price-container{margin-bottom:0!important}",
-    /* v10: "Se despacha HOY" en un renglón: en celulares de 360 px pasaba a
-       dos y quedaba cortado contra el borde del bloque de alto fijo. */
-    ".hbn-tr .hbn-dh{white-space:nowrap;overflow:hidden;font-size:.72rem}",
-    ".hbn-tr .js-max-installments-container,.hbn-tr .js-item-quickshop{display:none!important}",
-    ".hbn-tr-nav{position:absolute;top:38%;transform:translateY(-50%);width:38px;height:38px;border:0;",
+    /* dos tarjetas y más de la mitad de la tercera: avisa que la fila sigue */
+    ".hbn-tr-row>.js-item-product{flex:0 0 36%;max-width:36%;padding:0;margin:0;scroll-snap-align:start;background:none}",
+    /* recuadro beige redondeado; el beige va también en las capas del
+       slider porque tienen z-index (cada una arma su propio fondo para el
+       multiply) */
+    ".hbn-tr .product-item-image-container{background:" + BEIGE + ";border-radius:12px;overflow:hidden}",
+    ".hbn-tr .product-item-slider-container,.hbn-tr .product-item-slider-wrapper,",
+      ".hbn-tr .product-item-slider-slide{background:" + BEIGE + "}",
+    ".hbn-tr .product-item-image-container img{mix-blend-mode:multiply}",
+    /* el tema deja en cada tarjeta un .placeholder-fade gris que late (lo
+       apaga cuando carga la foto secundaria, que en estas copias no carga
+       nunca). Con la foto opaca no se veía; con multiply agrisaba el
+       recuadro y lo hacía latir. (Lo encontró la segunda opinión.) */
+    ".hbn-tr .placeholder-fade{display:none!important}",
+    /* foto cuadrada, corrida 22% para arriba: el recuadro mide 78% del ancho */
+    ".hbn-tr .product-item-image-container>.position-relative{padding-bottom:100%!important;margin-top:-22%}",
+    /* carteles: el de la promo no va acá; el de "% OFF" baja lo que se
+       recortó de la foto (su caja, .item-floating-elements, vive adentro de
+       la foto corrida) y va en blanco para que se lea sobre el beige */
+    ".hbn-tr .js-promotion-label-private{display:none!important}",
+    ".hbn-tr .item-floating-elements{top:22%!important;left:6px!important;margin-top:6px}",
+    ".hbn-tr .js-offer-label-private{background:#fff!important;margin:0!important}",
+    /* las estrellas de las reseñas, un poco más chicas: en un recuadro de
+       ~100 px el cartelito a tamaño normal tapaba la suela */
+    ".hbn-tr [data-nubesdk-slot=\"product_grid_item_image_bottom_left\"]{transform:scale(.82);transform-origin:0 100%}",
+    /* texto: nombre en un renglón y precio. Alto fijo. */
+    ".hbn-tr .js-item-description{height:46px;overflow:hidden;box-sizing:border-box;padding:8px 0 0!important;text-align:left}",
+    ".hbn-tr .js-item-name{font-size:12px;line-height:16px;height:16px;margin:0 0 2px!important;",
+      "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}",
+    ".hbn-tr .js-item-price-container{display:flex;align-items:baseline;gap:6px;margin:0!important;",
+      "height:18px;line-height:18px;overflow:hidden;white-space:nowrap}",
+    ".hbn-tr .js-price-display{order:-1;font-size:12.5px;font-weight:700;line-height:18px}",
+    ".hbn-tr .js-compare-price-display{font-size:11px;color:#6b6b6b;line-height:18px;margin:0;opacity:1}",
+    /* los lugares que NubeSDK deja para apps adentro del texto: hoy están
+       vacíos, pero con el alto fijo cualquier app que los llene taparía el
+       precio. Las estrellas no están acá: van sobre la foto. */
+    ".hbn-tr .js-item-description .js-nubesdk-slot{display:none!important}",
+    ".hbn-tr .hbn-ncol,.hbn-tr .hbn-dh,.hbn-tr .js-payment-discount-price-product-container,",
+      ".hbn-tr .js-max-installments-container,.hbn-tr .js-item-quickshop{display:none!important}",
+    /* flechas (sólo con mouse): a la altura del medio del recuadro */
+    ".hbn-tr-nav{position:absolute;top:calc(50% - 26px);transform:translateY(-50%);width:38px;height:38px;border:0;",
       "border-radius:50%;background:#fff;box-shadow:0 1px 7px rgba(0,0,0,.25);color:#1a1a1a;font-size:1.25rem;",
       "line-height:1;cursor:pointer;z-index:101;display:none;align-items:center;justify-content:center;padding:0}",
     ".hbn-tr-nav.on{display:flex}",
     ".hbn-tr-prev{left:-6px}",
-    ".hbn-tr-next{right:-6px}",
+    ".hbn-tr-next{right:9px}",
     "@media(min-width:768px){",
-      ".hbn-tr{padding:34px 0 26px;margin:0 0 40px 15px}",
-      ".hbn-tr-h{font-size:1.25rem;height:25px;line-height:25px}",
-      ".hbn-tr-s{font-size:.85rem;margin-bottom:22px;height:23px;line-height:23px}",
+      ".hbn-tr{padding:10px 0 26px;margin:0 -15px 30px 15px}",
+      ".hbn-tr-hd{height:24px;margin-bottom:16px;justify-content:flex-start;gap:16px}",
+      ".hbn-tr-h{font-size:15px;height:24px;line-height:24px}",
+      ".hbn-tr-s{font-size:13px;height:24px;line-height:24px}",
       ".hbn-tr-row{gap:16px}",
-      /* cinco y un pedazo: más chicas que las cuatro de la grilla, y el
-         pedazo avisa que desliza */
+      /* cinco y un pedazo, como en la v10 */
       ".hbn-tr-row>.js-item-product{flex-basis:calc((100% - 80px)/5.4);max-width:calc((100% - 80px)/5.4)}",
+      ".hbn-tr .js-item-description{height:52px;padding-top:10px!important}",
+      ".hbn-tr .js-item-name{font-size:13px;line-height:18px;height:18px}",
+      ".hbn-tr .js-item-price-container{height:20px;line-height:20px}",
+      ".hbn-tr .js-price-display{font-size:14px;line-height:20px}",
+      ".hbn-tr .js-compare-price-display{font-size:12px;line-height:20px}",
+      /* en desktop el recuadro es grande: las estrellas van a tamaño normal */
+      ".hbn-tr [data-nubesdk-slot=\"product_grid_item_image_bottom_left\"]{transform:none}",
     "}",
     /* En el celular no van flechas: se desliza con el dedo y el pedazo de
        la tercera tarjeta ya avisa que hay más. */
@@ -343,7 +374,7 @@
     caja.id = "hbn-trending";
     caja.className = "hbn-tr";
     caja.innerHTML =
-      '<h2 class="hbn-tr-h"></h2><p class="hbn-tr-s"></p>' +
+      '<div class="hbn-tr-hd"><h2 class="hbn-tr-h"></h2><p class="hbn-tr-s"></p></div>' +
       '<div class="hbn-tr-wrap"><div class="hbn-tr-row"></div>' +
       '<button type="button" class="hbn-tr-nav hbn-tr-prev" aria-label="Ver anteriores">&#8249;</button>' +
       '<button type="button" class="hbn-tr-nav hbn-tr-next" aria-label="Ver más">&#8250;</button>' +
