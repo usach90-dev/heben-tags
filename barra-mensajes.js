@@ -75,11 +75,14 @@
 
   /* ---- lo único que hay que tocar ---- */
   var MENSAJES = [                              /* horas de Argentina; pueden superponerse: rotan en este orden */
-    /* 28-dic-2026 (dueño): 6 cuotas "hasta el 31/12"; pasado eso se avisa que se extienden al dom 3/1 */
+    /* 28-dic-2026 (dueño): 6 cuotas "hasta el 31/12"; pasado eso se avisa que se extienden al dom 3/1 y, el 4/1, al dom 10/1 */
     { desde: "2026-12-07T00:00:00-03:00", hasta: "2026-12-31T23:59:59-03:00",
       destacado: "6 CUOTAS SIN INTERÉS", resto: " · HASTA EL JUE 31/12 · DESDE $100.000", link: "/sale/" },
     { desde: "2027-01-01T00:00:00-03:00", hasta: "2027-01-03T23:59:59-03:00",
-      destacado: "EXTENDIMOS LAS 6 CUOTAS", resto: " · HASTA EL DOM 3/1 · DESDE $100.000", link: "/sale/" }
+      destacado: "EXTENDIMOS LAS 6 CUOTAS", resto: " · HASTA EL DOM 3/1 · DESDE $100.000", link: "/sale/" },
+    /* 30-dic-2026 (dueño): segunda extensión, hasta el dom 10/1; el 11/1 se apaga */
+    { desde: "2027-01-04T00:00:00-03:00", hasta: "2027-01-10T23:59:59-03:00",
+      destacado: "EXTENDIMOS LAS 6 CUOTAS", resto: " · HASTA EL DOM 10/1 · DESDE $100.000", link: "/sale/" }
   ];
   var CADA_MS = 4500;                           /* cuánto queda cada mensaje */
 

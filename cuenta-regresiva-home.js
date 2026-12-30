@@ -10,7 +10,9 @@
      Para probar: ?hbn_cr=2027-01-01T10:00 en la dirección. */
   var ETAPAS = [
     { fin: "2026-12-31T23:59:59-03:00", titulo: "6 CUOTAS SIN INTERÉS", detalle: "Hasta el jueves 31/12 · desde $100.000" },
-    { fin: "2027-01-03T23:59:59-03:00", titulo: "EXTENDIMOS LAS 6 CUOTAS", detalle: "Hasta el domingo 3/1 · desde $100.000" }
+    { fin: "2027-01-03T23:59:59-03:00", titulo: "EXTENDIMOS LAS 6 CUOTAS", detalle: "Hasta el domingo 3/1 · desde $100.000" },
+    /* 30-dic-2026 (dueño): segunda extensión, del 4/1 al dom 10/1; el 11/1 se apaga */
+    { fin: "2027-01-10T23:59:59-03:00", titulo: "EXTENDIMOS LAS 6 CUOTAS", detalle: "Hasta el domingo 10/1 · desde $100.000" }
   ];
   var MOSTRAR_HORAS = 24 * 7;
   var LINK = "/6-cuotas-sin-interes/";

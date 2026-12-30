@@ -6,12 +6,12 @@
 
   /* v3.5 · PROMO 6 CUOTAS SIN INTERÉS. Para extenderla o cortarla se cambia
      SÓLO esta fecha (hora Argentina). Pasada, el tag queda como la v3.4. */
-  var CUOTAS_FIN = "2027-01-03T23:59:59-03:00";
+  var CUOTAS_FIN = "2027-01-10T23:59:59-03:00";
   /* Magic Night: del 15/12 20:00 al 16/12 09:00 (AR) las 6 cuotas van sin mínimo. ?hbn_mn= simula la hora (ver magic-night.js) */
   var MN = (function () { var c = 0; try { c = +(sessionStorage.getItem("hbn_mn") || 0); } catch (e) {} var t = Date.now() + c; return t >= Date.UTC(2026, 11, 15, 23) && t < Date.UTC(2026, 11, 16, 12); })();
   var CUOTAS_MINIMO = MN ? 0 : 100000;       /* pesos, por carrito */
   var CUOTAS_N = 6;
-  var CUOTAS_HASTA = MN ? " · Magic Night" : (Date.now() < new Date("2027-01-01T00:00:00-03:00").getTime() ? " · hasta el jue 31/12" : " · hasta el dom 3/1");   /* v3.6: si cambia CUOTAS_FIN, cambiar también este texto */
+  var CUOTAS_HASTA = MN ? " · Magic Night" : (Date.now() < new Date("2027-01-01T00:00:00-03:00").getTime() ? " · hasta el jue 31/12" : (Date.now() < new Date("2027-01-04T00:00:00-03:00").getTime() ? " · hasta el dom 3/1" : " · hasta el dom 10/1"));   /* v3.6: si cambia CUOTAS_FIN, cambiar también este texto */
   var TITULO_C = "Sumá esto y pagá en " + CUOTAS_N + " cuotas sin interés";
   var TITULO_C_CERCA = "Lo que más te acerca a las " + CUOTAS_N + " cuotas sin interés";
   var TEXTO_C_OK = "Ya tenés " + CUOTAS_N + " cuotas sin interés" + CUOTAS_HASTA;
