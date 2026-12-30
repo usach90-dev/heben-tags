@@ -57,8 +57,36 @@
     ".hbn-pk-e{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fdecee;color:#8f1220;font-size:12.5px;line-height:1.35}" +
     "form.hbn-pk-multi input.js-addtocart.js-prod-submit-form{display:none!important}" +
     ".hbn-pk-cart{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:#f1f7f2;border:1px solid #cfe3d4;color:#1a1a1a;font-size:12.5px;line-height:1.35;text-align:left}" +
-    ".hbn-pk-cart b{color:#1c7a3e}";
+    ".hbn-pk-cart b{color:#1c7a3e}" +
+    ".hbn-pk-ex{text-transform:none}" +
+    ".hbn-pk-pr{margin-top:4px}";
   document.head.appendChild(css);
+
+  /* ---------- etiqueta de la promo por cantidad (la dibuja Tienda Nube) ----------
+     Pedido del dueño (30-dic-2026): en vez de "Hasta 10% OFF comprando en cantidad",
+     "Llevá más, pagá menos" y abajo "Hasta 10% OFF extra". El porcentaje se lee de la etiqueta. */
+  var retoques = [];
+  function etiquetas() {
+    var ls = document.querySelectorAll('.js-promotion-label-private[data-promotion-type="quantity-discounts"]');
+    for (var i = 0; i < ls.length; i++) {
+      var sp = ls[i].querySelectorAll("span");
+      if (sp.length < 2 || !/en cantidad/i.test(sp[1].textContent) || !/OFF/i.test(sp[0].textContent)) continue;
+      var pct = sp[0].textContent.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      sp[0].textContent = "Llevá más, pagá menos";
+      sp[1].textContent = pct + " extra";
+      sp[1].className = "hbn-pk-ex";
+    }
+  }
+  retoques.push(etiquetas);
+  function retocar() { for (var i = 0; i < retoques.length; i++) { try { retoques[i](); } catch (e) {} } }
+  retocar();
+  if (window.MutationObserver && document.body) {
+    var pendR = 0;
+    new MutationObserver(function () {
+      if (pendR) return;
+      pendR = setTimeout(function () { pendR = 0; retocar(); }, 150);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
 
   /* ---------- leer otra ficha (variantes con stock y foto) ---------- */
   var fichas = {};
@@ -91,6 +119,17 @@
     var zona = el("div");
     caja.appendChild(opciones); caja.appendChild(zona);
     boton.parentElement.insertBefore(caja, boton);
+
+    /* El cuadro "¡Llevá más, pagá menos!" de Tienda Nube baja a justo arriba del selector de pares
+       (pedido del dueño, 30-dic-2026). Se mueve el nodo, no se copia. */
+    function bajarPromo() {
+      var pr = document.querySelector('.js-product-promo-container[data-promotion-type="quantity-discounts"]');
+      if (!pr || !caja.parentElement || pr.nextSibling === caja) return;
+      caja.parentElement.insertBefore(pr, caja);
+      if (pr.className.indexOf("hbn-pk-pr") < 0) pr.className += " hbn-pk-pr";
+    }
+    retoques.push(bajarPromo);
+    bajarPromo();
 
     function miVariante() {
       var i = form.querySelector('input[name="variant_id"]');
