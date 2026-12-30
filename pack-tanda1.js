@@ -76,6 +76,12 @@
       sp[1].textContent = pct + " extra";
       sp[1].className = "hbn-pk-ex";
     }
+    /* en el carrito es otro elemento, sin spans: va en un solo renglón (con spans toma un estilo de botón) */
+    var lc = document.querySelectorAll(".js-cart-item-promotion-label");
+    for (var j = 0; j < lc.length; j++) {
+      var m = /^\s*(.*?OFF)\s+comprando en cantidad\s*$/i.exec(lc[j].textContent);
+      if (m) lc[j].textContent = "Llevá más, pagá menos · " + m[1] + " extra";
+    }
   }
   retoques.push(etiquetas);
   function retocar() { for (var i = 0; i < retoques.length; i++) { try { retoques[i](); } catch (e) {} } }
